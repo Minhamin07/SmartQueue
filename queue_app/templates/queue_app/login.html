@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SmartQueue</title>
+
+    
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --dark: #04222B;
+        --deep: #032F35;
+        --teal: #10606F;
+        --accent: #1D8894;
+        --turquoise: #4FB8B4;
+        --pale: #E2F4F0;
+        --muted: #54777B;
+        --white: #FFFFFF;
+    }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(
+            135deg,
+            #04222B,
+            #0A3D4A,
+            #1D8894
+        );
+        color: var(--dark);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    /* NAVBAR */
+
+    .navbar {
+        width: 100%;
+        min-height: 72px;
+        padding: 12px 6%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        background: var(--dark);
+        border-bottom: 2px solid var(--accent);
+    }
+
+    .logo {
+        color: var(--pale);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .logo span {
+        color: var(--turquoise);
+    }
+
+    .navbar a:last-child {
+        color: #98D8D0;
+        transition: color 0.2s ease;
+    }
+
+    .navbar a:last-child:hover {
+        color: var(--white);
+    }
+
+    /* LOGIN CONTAINER */
+
+    .container {
+        flex: 1;
+        min-height: calc(100vh - 130px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 18px;
+    }
+
+    /* LOGIN CARD */
+
+    .login-card {
+        width: 100%;
+        max-width: 470px;
+        padding: 36px 40px;
+        background: var(--pale);
+        border: 2px solid var(--turquoise);
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(4, 34, 43, 0.35);
+    }
+
+    /* HEADING */
+
+    h1 {
+        text-align: center;
+        color: var(--dark);
+        font-size: 29px;
+        line-height: 1.3;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: var(--teal);
+        font-size: 14px;
+        margin-bottom: 27px;
+    }
+
+    /* FORM */
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        color: var(--dark);
+        font-size: 14px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    input {
+        width: 100%;
+        min-height: 45px;
+        padding: 11px 14px;
+        border: 1.5px solid #98D8D0;
+        border-radius: 7px;
+        background: var(--white);
+        color: var(--dark);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 184, 180, 0.18);
+    }
+
+    input::placeholder {
+        color: #829398;
+    }
+
+    /* LOGIN BUTTON */
+
+    button {
+        width: 100%;
+        border: none;
+        background: var(--teal);
+        color: var(--pale);
+        padding: 13px;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 4px;
+        transition: background-color 0.2s ease,
+                    transform 0.2s ease;
+    }
+
+    button:hover {
+        background: var(--dark);
+        transform: translateY(-1px);
+    }
+
+    /* REGISTER LINK */
+
+    .register-link {
+        margin-top: 22px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--teal);
+    }
+
+    .register-link a {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .register-link a:hover {
+        color: var(--dark);
+        text-decoration: underline;
+    }
+
+    /* FOOTER */
+
+    footer {
+        background: var(--dark);
+        color: #98D8D0;
+        text-align: center;
+        padding: 16px;
+        font-size: 12px;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 550px) {
+        .login-card {
+            padding: 29px 22px;
+        }
+
+        .navbar {
+            padding: 12px 18px;
+        }
+
+        .logo {
+            font-size: 22px;
+        }
+
+        .container {
+            padding: 28px 14px;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+    }
+</style>
+
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="{% url 'landing' %}" class="logo">SmartQueue</a>
+        <a href="{% url 'landing' %}">Back to Home</a>
+    </header>
+
+    <main class="container">
+        <div class="login-card">
+            <h1>Welcome Back!</h1>
+            <p class="subtitle">Login to your SmartQueue account</p>
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <div class="register-link">
+                Don't have an account?
+                <a href="{% url 'register' %}">Register here</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>© 2026 SmartQueue. All rights reserved.</footer>
+</body>
+</html>

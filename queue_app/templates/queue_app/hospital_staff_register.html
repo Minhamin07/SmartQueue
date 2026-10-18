@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Staff Registration | SmartQueue</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+            font-family: Arial, sans-serif;
+        }
+        nav, footer { background: #03232a; color: #d7eeee; }
+        nav { padding: 18px 7%; border-bottom: 2px solid #61d1c8; }
+        nav a { color: #67d4c8; font-size: 22px; font-weight: 700; text-decoration: none; }
+        main { flex: 1; display: grid; place-items: center; padding: 32px 18px; }
+        .form-panel {
+            width: min(100%, 500px);
+            padding: 30px;
+            border: 2px solid #61d1c8;
+            border-radius: 8px;
+            background: #e5f3f1;
+        }
+        h1 { margin-bottom: 8px; font-size: 28px; }
+        .intro { margin-bottom: 22px; color: #527078; line-height: 1.6; }
+        .error, .notice { margin-bottom: 16px; padding: 12px; background: #f5e5e5; color: #742c2c; }
+        .notice { background: #d7eae7; color: #315d63; }
+        label { display: block; margin: 14px 0 6px; font-weight: 700; }
+        input, select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #8ad9d0;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #07303a;
+            font: inherit;
+        }
+        button {
+            width: 100%;
+            min-height: 46px;
+            margin-top: 20px;
+            border: 0;
+            border-radius: 6px;
+            background: #126a79;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .form-links { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }
+        .form-links a { color: #126a79; text-decoration: none; }
+        footer { padding: 16px; text-align: center; font-size: 13px; }
+        @media (max-width: 520px) { .form-panel { padding: 22px 18px; } }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+<body>
+    <nav><a href="{% url 'landing' %}">SmartQueue · Hospital Staff</a></nav>
+    <main>
+        <section class="form-panel" aria-labelledby="register-title">
+            <h1 id="register-title">Staff registration</h1>
+            <p class="intro">Register under your hospital. An administrator must approve your access before you can sign in.</p>
+            {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+            <form method="POST">
+                {% csrf_token %}
+                <label for="name">Full name</label>
+                <input id="name" name="name" autocomplete="name" maxlength="150" required>
+                <label for="email">Work email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20">
+                <label for="hospital">Hospital</label>
+                <select id="hospital" name="hospital_id" required>
+                    <option value="">Choose your hospital</option>
+                    {% for hospital in hospitals %}
+                        <option value="{{ hospital.id }}">{{ hospital.name }}</option>
+                    {% endfor %}
+                </select>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                <label for="confirm-password">Confirm password</label>
+                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+                <button type="submit">Request staff access</button>
+            </form>
+            <div class="form-links">
+                <a href="{% url 'hospital_staff_login' %}">Staff login</a>
+                <a href="{% url 'landing' %}">Back to home</a>
+            </div>
+        </section>
+    </main>
+    <footer>&copy; 2026 SmartQueue</footer>
+</body>
+</html>

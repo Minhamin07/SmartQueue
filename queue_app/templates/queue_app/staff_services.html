@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Services | SmartQueue</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #0e2e34;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #03232a;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #67d4c8;
+            font-size: 24px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: #e0eeee;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 38px 20px 24px;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: clamp(28px, 4vw, 40px);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            font-size: 18px;
+            color: #d7ebea;
+        }
+
+        main {
+            padding: 10px 7% 55px;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 18px;
+            padding: 26px 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+        }
+
+        .service-card h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: #3d5f67;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .average-time {
+            font-weight: bold;
+            color: #126a79;
+        }
+
+        .card-action {
+            margin-top: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            background: #126a79;
+            color: #fff;
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #0b5664;
+        }
+
+        .empty-state {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 16px;
+            padding: 35px 24px;
+            text-align: center;
+            color: #1d4a52;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 12px 0 20px;
+            color: #dff7f5;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        footer {
+            background: #03232a;
+            color: #a8c5c5;
+            padding: 22px;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .page-header p {
+                font-size: 16px;
+            }
+
+            main {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+<body>
+    <nav>
+        <a href="{% url 'home' %}" class="logo">SmartQueue</a>
+        <div>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'department_staff' department.id %}">← Back</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1>Services for {{ staff_member.name }}</h1>
+        <p>{{ department.name }} — {{ organization.name }}</p>
+    </header>
+
+    {% include "queue_app/includes/flow_progress.html" with current_step=3 %}
+
+    <main>
+        {% if services %}
+            <div class="service-grid">
+                {% for service in services %}
+                    <article class="service-card">
+                        <h2>{{ service.name }}</h2>
+
+                        <p>
+                            {% if service.description %}
+                                {{ service.description }}
+                            {% else %}
+                                Choose this service to continue your queue request.
+                            {% endif %}
+                        </p>
+
+                        <p class="average-time">
+                            Average time: {{ service.average_service_time }} minutes
+                        </p>
+
+                        <div class="card-action">
+                            <form method="post" action="{% url 'generate_token' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="service_id" value="{{ service.id }}">
+                                <input type="hidden" name="department_id" value="{{ department.id }}">
+                                <input type="hidden" name="staff_id" value="{{ staff_member.id }}">
+                                <button type="submit" class="btn">Select Service →</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No services available</h2>
+                <p>This staff member does not currently have active services assigned.</p>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        &copy; 2026 SmartQueue Management System
+    </footer>
+</body>
+</html>

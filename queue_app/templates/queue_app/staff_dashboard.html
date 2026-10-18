@@ -1,0 +1,561 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard | SmartQueue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #E2F4F0;
+            color: #04222B;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            height: 72px;
+            background: #04222B;
+            border-bottom: 3px solid #4FB8B4;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 3%;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            color: #E2F4F0;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #4FB8B4;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nav-link {
+            color: #98D8D0;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .nav-link:hover {
+            color: #C2EAE6;
+        }
+
+        /* MAIN */
+        .main-container {
+            width: 88%;
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 55px 0 65px;
+        }
+
+        /* HEADER */
+        .page-header {
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            font-size: 38px;
+            color: #04222B;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #10606F;
+            font-size: 16px;
+        }
+
+        /* TOP CARDS */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 2px solid #98D8D0;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .summary-card h3 {
+            color: #10606F;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .current-token {
+            font-size: 48px;
+            font-weight: bold;
+            color: #10606F;
+        }
+
+        .summary-text {
+            color: #04222B;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .completed-number {
+            font-size: 40px;
+            font-weight: bold;
+            color: #10606F;
+        }
+
+        /* SECTION */
+        .section-title {
+            font-size: 24px;
+            color: #04222B;
+            margin-bottom: 18px;
+        }
+
+        /* SERVING */
+        .serving-card {
+            background: #10606F;
+            color: #E2F4F0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 28px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .serving-info h2 {
+            font-size: 17px;
+            margin-bottom: 8px;
+            color: #98D8D0;
+        }
+
+        .serving-token {
+            font-size: 38px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .serving-service {
+            margin-top: 5px;
+            color: #C2EAE6;
+        }
+
+        .complete-btn {
+            background: #C2EAE6;
+            color: #04222B;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .complete-btn:hover {
+            background: white;
+        }
+
+        /* WAITING QUEUE */
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .queue-item {
+            background: white;
+            border: 2px solid #98D8D0;
+            border-radius: 13px;
+
+            padding: 18px 20px;
+
+            display: grid;
+            grid-template-columns: 80px 1fr 1fr auto;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .token {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10606F;
+        }
+
+        .customer-name {
+            color: #04222B;
+            font-weight: bold;
+        }
+
+        .service-name {
+            color: #10606F;
+            font-size: 14px;
+        }
+
+        .queue-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .call-btn {
+            background: #10606F;
+            color: white;
+        }
+
+        .skip-btn {
+            background: #E2F4F0;
+            color: #10606F;
+            border: 1px solid #4FB8B4;
+        }
+
+        .call-btn:hover {
+            background: #0A3D4A;
+        }
+
+        .skip-btn:hover {
+            background: #C2EAE6;
+        }
+
+        /* EMPTY */
+        .empty-box {
+            background: white;
+            border: 2px solid #98D8D0;
+            border-radius: 13px;
+            padding: 35px;
+            text-align: center;
+            color: #10606F;
+        }
+
+        /* CALL NEXT */
+        .call-next-section {
+            text-align: center;
+            margin: 28px 0;
+        }
+
+        .call-next-btn {
+            background: #10606F;
+            color: white;
+            border: none;
+            padding: 13px 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .call-next-btn:hover {
+            background: #0A3D4A;
+        }
+
+        /* FOOTER */
+        .footer {
+            background: #04222B;
+            color: #98D8D0;
+            text-align: center;
+            padding: 18px;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 800px) {
+
+            .top-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .queue-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .queue-actions {
+                justify-content: center;
+            }
+
+            .serving-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .logo {
+                font-size: 28px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+
+            .main-container {
+                width: 92%;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            Smart<span>Queue</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="{% url 'home' %}" class="nav-link">
+                Home
+            </a>
+
+            <a href="{% url 'logout' %}" class="nav-link">
+                Logout
+            </a>
+        </div>
+
+    </nav>
+
+
+    <!-- MAIN -->
+    <main class="main-container">
+
+        <!-- HEADER -->
+        <section class="page-header">
+
+            <h1>Staff Dashboard</h1>
+
+            <p>
+                Manage the active queue and serve customers efficiently.
+            </p>
+
+        </section>
+
+
+        <!-- SUMMARY -->
+        <section class="top-grid">
+
+            <div class="summary-card">
+
+                <h3>Currently Serving</h3>
+
+                {% if serving_queue %}
+
+                    <div class="current-token">
+                        {{ serving_queue.token_number }}
+                    </div>
+
+                    <div class="summary-text">
+                        {{ serving_queue.service.name }}
+                    </div>
+
+                {% else %}
+
+                    <div class="current-token">
+                        —
+                    </div>
+
+                    <div class="summary-text">
+                        No token is currently being served.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>Completed Customers</h3>
+
+                <div class="completed-number">
+                    {{ completed_count }}
+                </div>
+
+                <div class="summary-text">
+                    Customers served
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CURRENTLY SERVING -->
+        {% if serving_queue %}
+
+            <h2 class="section-title">
+                Current Token
+            </h2>
+
+            <section class="serving-card">
+
+                <div class="serving-info">
+
+                    <h2>
+                        NOW SERVING
+                    </h2>
+
+                    <div class="serving-token">
+                        Token {{ serving_queue.token_number }}
+                    </div>
+
+                    <div class="serving-service">
+                        {{ serving_queue.service.name }}
+                        —
+                        {{ serving_queue.customer.name }}
+                    </div>
+
+                </div>
+
+
+                <form method="post"
+                      action="{% url 'complete_queue' serving_queue.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="complete-btn">
+                        Complete
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- CALL NEXT -->
+        <div class="call-next-section">
+
+            <form method="post"
+                  action="{% url 'call_next' %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="call-next-btn">
+                    Call Next Token
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- WAITING QUEUE -->
+        <h2 class="section-title">
+            Waiting Queue
+        </h2>
+
+
+        <section class="queue-list">
+
+            {% for queue in waiting_queues %}
+
+                <div class="queue-item">
+
+                    <div class="token">
+                        #{{ queue.token_number }}
+                    </div>
+
+                    <div class="customer-name">
+                        {{ queue.customer.name }}
+                    </div>
+
+                    <div class="service-name">
+                        {{ queue.service.name }}
+                    </div>
+
+                    <div class="queue-actions">
+
+                        <form method="post"
+                              action="{% url 'call_next' %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="action-btn call-btn">
+                                Call
+                            </button>
+
+                        </form>
+
+
+                        <form method="post"
+                              action="{% url 'skip_queue' queue.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="action-btn skip-btn">
+                                Skip
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-box">
+
+                    No customers are currently waiting.
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 SmartQueue. All rights reserved.
+    </footer>
+
+</body>
+</html>

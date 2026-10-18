@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Request | SmartQueue</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+            font-family: Arial, sans-serif;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+            background: #03232a;
+            border-bottom: 2px solid #61d1c8;
+        }
+        nav a { color: #d7eeee; text-decoration: none; }
+        nav .logo { color: #67d4c8; font-size: 22px; font-weight: 700; }
+        main { width: min(100% - 36px, 620px); margin: 42px auto; }
+        .request-card {
+            padding: 30px;
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 8px;
+        }
+        .eyebrow {
+            margin-bottom: 8px;
+            color: #126a79;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        h1 { margin-bottom: 10px; font-size: 28px; }
+        .status-message { margin-bottom: 24px; color: #315d63; line-height: 1.6; }
+        .status-pill {
+            display: inline-block;
+            margin: 0 0 20px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #d7eae7;
+            color: #126a79;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .details { border-top: 1px solid #bfd9d6; }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid #d2e5e2;
+        }
+        .detail-row span:first-child { color: #527078; }
+        .detail-row span:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+        .demo-note { margin-top: 18px; color: #527078; font-size: 13px; line-height: 1.5; }
+        .actions { display: flex; gap: 12px; margin-top: 24px; }
+        .button {
+            flex: 1;
+            padding: 13px;
+            border-radius: 6px;
+            background: #126a79;
+            color: #ffffff;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .button.secondary { border: 1px solid #126a79; background: transparent; color: #126a79; }
+        @media (max-width: 520px) {
+            nav { padding: 16px 5%; }
+            main { margin: 24px auto; }
+            .request-card { padding: 22px 18px; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+<body>
+    <nav>
+        <a class="logo" href="{% url 'home' %}">SmartQueue</a>
+        <a href="{% url 'home' %}">Home</a>
+    </nav>
+
+    <main>
+        <section class="request-card" aria-labelledby="request-title">
+            <p class="eyebrow">Doctor booking request</p>
+            {% if queue %}
+                <h1 id="request-title">Your token is ready</h1>
+                <p class="status-message">The hospital accepted your request.</p>
+                <span class="status-pill">Token #{{ queue.token_number }}</span>
+            {% else %}
+                <h1 id="request-title">Request sent to the hospital</h1>
+                <p class="status-message">Your payment is recorded. The hospital must accept the request before a queue token is issued.</p>
+                <span class="status-pill">Waiting for hospital approval</span>
+            {% endif %}
+
+            <div class="details">
+                <div class="detail-row"><span>Patient</span><span>{{ booking.patient.name }}</span></div>
+                <div class="detail-row"><span>Hospital</span><span>{{ booking.hospital.name }}</span></div>
+                <div class="detail-row"><span>Department</span><span>{{ booking.department.name }}</span></div>
+                <div class="detail-row"><span>Doctor</span><span>{{ booking.doctor.name }}</span></div>
+                {% if payment %}
+                    <div class="detail-row"><span>Booking fee</span><span>&#8377;{{ payment.amount }}</span></div>
+                    <div class="detail-row"><span>Payment status</span><span>{{ payment.get_status_display }}</span></div>
+                    <div class="detail-row"><span>Receipt</span><span>{{ payment.receipt_number }}</span></div>
+                {% endif %}
+            </div>
+
+            {% if payment.transaction_reference|slice:":5" == "DEMO-" %}
+                <p class="demo-note">Demo payment only. No money was collected.</p>
+            {% endif %}
+
+            <div class="actions">
+                {% if queue %}
+                    <a class="button" href="{% url 'track_queue' queue.id %}">Track Queue</a>
+                {% else %}
+                    <a class="button" href="{% url 'booking_status' booking.id %}">Refresh Request Status</a>
+                {% endif %}
+                <a class="button secondary" href="{% url 'home' %}">Back to Home</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

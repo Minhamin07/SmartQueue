@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Staff Login | SmartQueue</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+            font-family: Arial, sans-serif;
+        }
+        nav, footer { background: #03232a; color: #d7eeee; }
+        nav { padding: 18px 7%; border-bottom: 2px solid #61d1c8; }
+        nav a { color: #67d4c8; font-size: 22px; font-weight: 700; text-decoration: none; }
+        main { flex: 1; display: grid; place-items: center; padding: 32px 18px; }
+        .form-panel { width: min(100%, 440px); padding: 30px; border: 2px solid #61d1c8; border-radius: 8px; background: #e5f3f1; }
+        h1 { margin-bottom: 8px; font-size: 28px; }
+        .intro { margin-bottom: 22px; color: #527078; line-height: 1.6; }
+        .messages { margin-bottom: 16px; }
+        .messages li { list-style: none; margin-top: 8px; padding: 11px; background: #d7eae7; color: #315d63; }
+        label { display: block; margin: 14px 0 6px; font-weight: 700; }
+        input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #8ad9d0; border-radius: 6px; background: #ffffff; color: #07303a; font: inherit; }
+        button { width: 100%; min-height: 46px; margin-top: 20px; border: 0; border-radius: 6px; background: #126a79; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        .form-links { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }
+        .form-links a { color: #126a79; text-decoration: none; }
+        footer { padding: 16px; text-align: center; font-size: 13px; }
+        @media (max-width: 520px) { .form-panel { padding: 22px 18px; } }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+<body>
+    <nav><a href="{% url 'landing' %}">SmartQueue · Hospital Staff</a></nav>
+    <main>
+        <section class="form-panel" aria-labelledby="login-title">
+            <h1 id="login-title">Staff login</h1>
+            <p class="intro">Sign in to your hospital's request and queue dashboard.</p>
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            <form method="POST">
+                {% csrf_token %}
+                <label for="email">Work email</label>
+                <input id="email" name="email" type="email" autocomplete="username" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <button type="submit">Sign in</button>
+            </form>
+            <div class="form-links">
+                <a href="{% url 'hospital_staff_register' %}">Register staff account</a>
+                <a href="{% url 'landing' %}">Back to home</a>
+            </div>
+        </section>
+    </main>
+    <footer>&copy; 2026 SmartQueue</footer>
+</body>
+</html>

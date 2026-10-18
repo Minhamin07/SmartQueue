@@ -1,0 +1,124 @@
+:root {
+    --sq-ink: #07303a;
+    --sq-teal: #126a79;
+    --sq-mint: #61d1c8;
+    --sq-panel: #e5f3f1;
+    --sq-line: #bfd9d6;
+    --sq-font: "DM Sans", "Segoe UI", sans-serif;
+}
+
+* {
+    font-family: var(--sq-font);
+}
+
+body {
+    line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+:is(a.btn, button.btn, .primary-btn, .secondary-btn, .card-btn) {
+    min-height: 44px;
+    border-radius: 7px;
+    font-weight: 700;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+:is(a.btn, button.btn, .primary-btn, .secondary-btn, .card-btn):focus-visible {
+    outline: 3px solid #f2c14e;
+    outline-offset: 3px;
+}
+
+:is(.organization-card, .department-card, .service-card, .counter-card, .token-card, .main-card) {
+    border-radius: 10px;
+}
+
+.flow-progress {
+    width: min(100%, 1100px);
+    margin: 0 auto 30px;
+    padding: 0 7%;
+}
+
+.flow-progress-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.flow-step {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: #d7eeee;
+    text-align: center;
+}
+
+.flow-step:not(:last-child)::after {
+    position: absolute;
+    z-index: 0;
+    top: 15px;
+    right: calc(-50% + 15px);
+    left: calc(50% + 15px);
+    height: 2px;
+    background: rgba(215, 238, 238, 0.35);
+    content: "";
+}
+
+.flow-step.is-complete:not(:last-child)::after {
+    background: #61d1c8;
+}
+
+.flow-step-number {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid rgba(215, 238, 238, 0.6);
+    border-radius: 50%;
+    background: #07505a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.flow-step.is-current .flow-step-number,
+.flow-step.is-complete .flow-step-number {
+    border-color: #61d1c8;
+    background: #61d1c8;
+    color: #032f36;
+}
+
+.flow-step-label {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.chart-updated {
+    margin: -10px 0 12px;
+    color: #527078;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .flow-progress {
+        padding: 0 5%;
+    }
+
+    .flow-step-label {
+        font-size: 10px;
+    }
+}

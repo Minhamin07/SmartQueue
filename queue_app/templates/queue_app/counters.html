@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counters | SmartQueue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+        }
+
+        nav {
+            background: #03232a;
+            padding: 16px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #67d4c8;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        nav a {
+            color: #d7eeee;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        nav a:hover,
+        .back-link:hover {
+            color: #67d4c8;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 28px 7% 22px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #d0e6e5;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        main {
+            padding: 10px 7% 40px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+
+        .counter-card {
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 14px;
+            padding: 22px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .counter-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .counter-card h2 {
+            font-size: 20px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .counter-card p {
+            color: #527078;
+            font-size: 15px;
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .counter-actions {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s ease;
+        }
+
+        
+.token-btn {
+    background: #126a79;
+    color: #ffffff;
+}
+
+.token-btn:hover {
+    background: #0b5664;
+}
+
+             
+        .token-btn:hover {
+            background: #116b3c;
+        }
+
+        .empty {
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 14px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .empty h2 {
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: block;
+            color: #d7eeee;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 25px;
+            font-size: 15px;
+        }
+
+        footer {
+            background: #03232a;
+            color: #a8c5c5;
+            text-align: center;
+            padding: 18px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 950px) {
+            .counter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                padding: 15px 5%;
+            }
+
+            .counter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+
+            .hero {
+                padding-top: 24px;
+            }
+
+            .hero h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="logo">SmartQueue</a>
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{% url 'department_services' department.id %}">← Back</a>
+        &nbsp;&nbsp;&nbsp;
+        {% if request.session.customer_id %}
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% include "queue_app/includes/flow_progress.html" with current_step=3 %}
+
+<section class="hero">
+    <h1>Select a Counter</h1>
+    <p>{{ department.name }} — {{ organization.name }}</p>
+</section>
+
+<main>
+    {% if counters %}
+        <div class="counter-grid">
+
+            {% for counter in counters %}
+                <div class="counter-card">
+
+                    <div class="counter-icon">🏦</div>
+
+                    <h2>{{ counter.name }}</h2>
+
+                    <p>
+                        Counter Number: {{ counter.counter_number }}
+                    </p>
+
+                    <p>
+                        Organization: {{ organization.name }}
+                    </p>
+
+                    <div class="counter-actions">
+                        <form method="POST"
+                              action="{% url 'generate_token' %}">
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                name="department_id"
+                                value="{{ department.id }}">
+
+                            <input type="hidden"
+                                   name="counter_id"
+                                   value="{{ counter.id }}">
+
+                            <input type="hidden"
+                                name="service_id"
+                                value="{{ service.id|default:'' }}">
+
+                            <button type="submit" class="btn token-btn">
+                                Get a Token →
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="empty">
+            <h2>No Counters Available</h2>
+            <p>
+                No active counters have been assigned to
+                {{ organization.name }} yet.
+            </p>
+        </div>
+    {% endif %}
+
+</main>
+
+<footer>
+    © 2026 SmartQueue. All rights reserved.
+</footer>
+
+</body>
+</html>

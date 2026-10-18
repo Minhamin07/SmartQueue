@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Token | SmartQueue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+            min-height: 100vh;
+        }
+
+        nav {
+            height: 70px;
+            background: #03232a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+            border-bottom: 1px solid #16454a;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #67d4c8;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #d7eeee;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #67d4c8;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            margin: 55px auto;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .heading {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .heading span {
+            color: #67d4c8;
+        }
+
+        .subtitle {
+            color: #c7dddd;
+            margin-bottom: 35px;
+        }
+
+        .token-card {
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 8px;
+            padding: 35px 30px;
+            color: #07303a;
+        }
+
+        .token-label {
+            color: #527078;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .token-number {
+            font-size: 70px;
+            font-weight: bold;
+            color: #126a79;
+            margin-bottom: 25px;
+        }
+
+        .details {
+            border-top: 1px solid #bfd9d6;
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 12px 0;
+            border-bottom: 1px solid #d2e5e2;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #527078;
+        }
+
+        .value {
+            color: #07303a;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .status {
+            color: #126a79;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .primary {
+            background: #126a79;
+            color: #ffffff;
+        }
+
+        .secondary {
+            border: 1px solid #126a79;
+            color: #126a79;
+        }
+
+        .primary:hover {
+            background: #0b5664;
+        }
+
+        .secondary:hover {
+            background: #d7eae7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            border-top: 1px solid #16454a;
+            color: #c7dddd;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .heading {
+                font-size: 25px;
+            }
+
+            .token-number {
+                font-size: 58px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .value {
+                text-align: left;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+    <nav>
+        <a class="logo" href="{% url 'home' %}">SmartQueue</a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="javascript:history.back()">Back</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    {% include "queue_app/includes/flow_progress.html" with current_step=4 %}
+
+    <div class="container">
+        <div class="success-icon">🎟️</div>
+
+        <h1 class="heading">Your <span>Digital Token</span></h1>
+        <p class="subtitle">Your token has been generated successfully.</p>
+
+        <div class="token-card">
+            <div class="token-label">TOKEN NUMBER</div>
+            <div class="token-number">#{{ queue.token_number }}</div>
+
+            <div class="details">
+                <div class="detail-row">
+                    <span class="label">Customer</span>
+                    <span class="value">{{ customer.name }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Department</span>
+                    <span class="value">{{ department.name }}</span>
+                </div>
+
+                {% if staff %}
+                    <div class="detail-row">
+                        <span class="label">Doctor</span>
+                        <span class="value">{{ staff.name }}</span>
+                    </div>
+                {% endif %}
+
+                {% if payment %}
+                    <div class="detail-row">
+                        <span class="label">Booking Fee</span>
+                        <span class="value">₹{{ payment.amount }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Payment Method</span>
+                        <span class="value">{{ payment.get_payment_method_display }}</span>
+                    </div>
+                    {% if payment.transaction_reference %}
+                        <div class="detail-row">
+                            <span class="label">Gateway Payment ID</span>
+                            <span class="value">{{ payment.transaction_reference }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="detail-row">
+                        <span class="label">Receipt Number</span>
+                        <span class="value">{{ payment.receipt_number }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Payment Status</span>
+                        <span class="value status">{{ payment.get_status_display }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="detail-row">
+                    <span class="label">Status</span>
+                    <span class="value status">{{ queue.status|title }}</span>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <a href="{% url 'track_queue' queue.id %}" class="btn primary">
+                    Track Queue
+                </a>
+                <a href="{% url 'home' %}" class="btn secondary">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 SmartQueue. All rights reserved.
+    </footer>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospitals | SmartQueue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+        }
+
+        nav {
+            background: #03232a;
+            padding: 20px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #67d4c8;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #d7eeee;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #67d4c8;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 55px 7% 35px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 40px);
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: auto;
+            color: #c7dddd;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .section {
+            padding: 20px 7% 65px;
+            min-height: 45vh;
+        }
+
+        .organization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .organization-card {
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 14px;
+            padding: 28px 24px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .organization-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .organization-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .organization-card h2 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .organization-card .address {
+            color: #527078;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #126a79;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #0c5967;
+        }
+
+        .empty {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            text-align: center;
+            background: rgba(229, 243, 241, 0.1);
+            border: 1px solid #61d1c8;
+            border-radius: 12px;
+            color: white;
+            line-height: 1.8;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 35px;
+            color: #d7eeee;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #67d4c8;
+        }
+
+        footer {
+            background: #03232a;
+            text-align: center;
+            color: #a8c5c5;
+            padding: 22px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                padding: 18px 5%;
+            }
+
+            .nav-links {
+                gap: 14px;
+            }
+
+            .hero {
+                padding-top: 40px;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+    <nav>
+        <a href="{% url 'home' %}" class="logo">SmartQueue</a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'home' %}">← Back</a>
+            <a href="{% url 'home' %}#about">About</a>
+            <a href="{% url 'home' %}#how-it-works">How It Works</a>
+
+            {% if request.session.customer_id %}
+                <a href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% include "queue_app/includes/flow_progress.html" with current_step=1 %}
+
+    <section class="hero">
+        <h1>
+            Choose a Hospital
+        </h1>
+
+        <p>
+            Select your preferred organization to explore its departments
+            and available services.
+        </p>
+    </section>
+
+    <section class="section">
+        {% if organizations %}
+            <div class="organization-grid">
+                {% for organization in organizations %}
+                    <div class="organization-card">
+                        <div class="organization-icon">
+                            🏥
+                        </div>
+
+                        <h2>{{ organization.name }}</h2>
+
+                        <p class="address">
+                            {% if organization.address %}
+                                {{ organization.address }}
+                            {% else %}
+                                Explore departments and available services.
+                            {% endif %}
+                        </p>
+                        <a class="btn" href="{% url 'department_list' organization.id %}">
+                            View Departments →
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                <h2>No Hospitals Available</h2>
+                <p style="margin-top: 12px;">
+                    There are currently no active hospitals available.
+                    Please check back later.
+                </p>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <footer>
+        © 2026 SmartQueue. All rights reserved.
+    </footer>
+</body>
+</html>

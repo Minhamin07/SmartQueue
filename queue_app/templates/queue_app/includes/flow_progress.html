@@ -1,0 +1,20 @@
+<nav class="flow-progress" aria-label="Token request progress">
+    <ol class="flow-progress-list">
+        <li class="flow-step{% if current_step == 1 %} is-current{% elif current_step > 1 %} is-complete{% endif %}"{% if current_step == 1 %} aria-current="step"{% endif %}>
+            <span class="flow-step-number">{% if current_step > 1 %}&#10003;{% else %}1{% endif %}</span>
+            <span class="flow-step-label">Hospital</span>
+        </li>
+        <li class="flow-step{% if current_step == 2 %} is-current{% elif current_step > 2 %} is-complete{% endif %}"{% if current_step == 2 %} aria-current="step"{% endif %}>
+            <span class="flow-step-number">{% if current_step > 2 %}&#10003;{% else %}2{% endif %}</span>
+            <span class="flow-step-label">Department</span>
+        </li>
+        <li class="flow-step{% if current_step == 3 %} is-current{% elif current_step > 3 %} is-complete{% endif %}"{% if current_step == 3 %} aria-current="step"{% endif %}>
+            <span class="flow-step-number">{% if current_step > 3 %}&#10003;{% else %}3{% endif %}</span>
+            <span class="flow-step-label">Doctor or Counter</span>
+        </li>
+        <li class="flow-step{% if current_step == 4 %} is-current{% elif current_step > 4 %} is-complete{% endif %}"{% if current_step == 4 %} aria-current="step"{% endif %}>
+            <span class="flow-step-number">4</span>
+            <span class="flow-step-label">Token</span>
+        </li>
+    </ol>
+</nav>

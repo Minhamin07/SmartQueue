@@ -1,0 +1,161 @@
+
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.landing, name="landing"),
+    path("home/", views.home, name="home"),
+    path("register/", views.register, name="register"),
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+    path(
+        "hospital/staff/register/",
+        views.hospital_staff_register,
+        name="hospital_staff_register",
+    ),
+    path(
+        "hospital/staff/login/",
+        views.hospital_staff_login,
+        name="hospital_staff_login",
+    ),
+    path(
+        "hospital/staff/logout/",
+        views.hospital_staff_logout,
+        name="hospital_staff_logout",
+    ),
+    path(
+        "hospital/staff/dashboard/",
+        views.hospital_staff_dashboard,
+        name="hospital_staff_dashboard",
+    ),
+    path(
+        "hospital/staff/bookings/<int:booking_id>/accept/",
+        views.hospital_staff_accept_booking,
+        name="hospital_staff_accept_booking",
+    ),
+
+    path("hospitals/", views.hospitals, name="hospitals"),
+    path(
+        "organization/<int:organization_id>/",
+        views.organization,
+        name="organization",
+    ),
+    path(
+        "organization/<int:organization_id>/departments/",
+        views.department_list,
+        name="department_list",
+    ),
+    path(
+        "organization/<int:organization_id>/services/",
+        views.organization_services,
+        name="organization_services",
+    ),
+
+    path(
+        "department/<int:department_id>/services/",
+        views.department_services,
+        name="department_services",
+    ),
+    path(
+        "department/<int:department_id>/service/<int:service_id>/staff/",
+        views.service_staff,
+        name="service_staff",
+    ),
+    path(
+        "department/<int:department_id>/staff/",
+        views.department_staff,
+        name="department_staff",
+    ),
+    path(
+        "staff/<int:staff_id>/services/",
+        views.staff_services,
+        name="staff_services",
+    ),
+    path(
+        "department/<int:department_id>/counters/",
+        views.department_counters,
+        name="department_counters",
+    ),
+    path(
+        "department/<int:department_id>/service/<int:service_id>/counters/",
+        views.department_counters,
+        name="service_counters",
+    ),
+
+    path(
+        "generate-token/",
+        views.generate_token,
+        name="generate_token",
+    ),
+    path(
+        "booking-fee/",
+        views.booking_fee,
+        name="booking_fee",
+    ),
+    path(
+        "booking-fee/demo/confirm/",
+        views.confirm_demo_booking,
+        name="confirm_demo_booking",
+    ),
+    path(
+        "bookings/<int:booking_id>/status/",
+        views.booking_status,
+        name="booking_status",
+    ),
+    path(
+        "payments/razorpay/verify/<int:payment_id>/",
+        views.verify_booking_payment,
+        name="verify_booking_payment",
+    ),
+    path(
+        "payments/razorpay/webhook/",
+        views.razorpay_webhook,
+        name="razorpay_webhook",
+    ),
+    path(
+        "queue/<int:queue_id>/track/",
+        views.track_queue,
+        name="track_queue",
+    ),
+    path(
+        "queue/<int:queue_id>/status/",
+        views.track_queue_status,
+        name="track_queue_status",
+    ),
+    path(
+        "queue-status/",
+        views.queue_status,
+        name="queue_status",
+    ),
+
+    path(
+        "queue-management/",
+        views.queue_management,
+        name="queue_management",
+    ),
+    path(
+        "queue/<int:queue_id>/serve/",
+        views.serve_queue,
+        name="serve_queue",
+    ),
+    path(
+        "queue/<int:queue_id>/complete/",
+        views.complete_queue,
+        name="complete_queue",
+    ),
+    path(
+        "queue/<int:queue_id>/skip/",
+        views.skip_queue,
+        name="skip_queue",
+    ),
+    path(
+        "staff-dashboard/",
+        views.staff_dashboard,
+        name="staff_dashboard",
+    ),
+    path(
+        "call-next/",
+        views.call_next,
+        name="call_next",
+    ),
+]

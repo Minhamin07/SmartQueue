@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments | SmartQueue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+            color: #07303a;
+        }
+
+        nav {
+            background: #03232a;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            color: #67d4c8;
+            font-size: 26px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        nav a {
+            color: #d7eeee;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 55px 7% 45px;
+        }
+
+        .hero h1 {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: #d0e6e5;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        main {
+            padding: 15px 7% 55px;
+        }
+
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+            max-width: 1450px;
+            margin: 0 auto;
+        }
+
+        .department-card {
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 18px;
+            padding: 35px 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            min-height: 300px;
+        }
+
+        .department-card h2 {
+            font-size: 28px;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            color: #527078;
+            font-size: 19px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #126a79;
+            color: white;
+            padding: 16px 25px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 18px;
+            transition: background 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #0b5664;
+        }
+
+        .empty {
+            max-width: 700px;
+            margin: auto;
+            padding: 35px;
+            background: #e5f3f1;
+            border: 2px solid #61d1c8;
+            border-radius: 16px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .empty h2 {
+            margin-bottom: 12px;
+        }
+
+        .back-link {
+            display: block;
+            color: #d7eeee;
+            text-align: center;
+            text-decoration: none;
+            margin: 35px auto 0;
+            font-size: 17px;
+        }
+
+        .back-link:hover,
+        nav a:hover {
+            color: #67d4c8;
+        }
+
+        footer {
+            background: #03232a;
+            color: #a8c5c5;
+            text-align: center;
+            padding: 22px;
+        }
+
+        @media (max-width: 1000px) {
+            .department-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            nav {
+                padding: 18px 5%;
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .department-grid {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+
+            .hero {
+                padding: 35px 5%;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .hero p {
+                font-size: 17px;
+            }
+
+            .department-card h2 {
+                font-size: 24px;
+            }
+
+            .description {
+                font-size: 17px;
+            }
+        }
+    </style>
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="logo">SmartQueue</a>
+
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'organization' organization.id %}">← Back</a>
+
+        {% if request.session.customer_id %}
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% include "queue_app/includes/flow_progress.html" with current_step=2 %}
+
+<section class="hero">
+    <h1>Select a Department</h1>
+    <p>Choose a department at {{ organization.name }}</p>
+</section>
+
+<main>
+    {% if departments %}
+        <div class="department-grid">
+
+            {% for department in departments %}
+                <div class="department-card">
+
+                    <h2>{{ department.name }}</h2>
+
+                    <p class="description">
+                        {% if department.description %}
+                            {{ department.description }}
+                        {% else %}
+                            View doctors and join this department's queue.
+                        {% endif %}
+                    </p>
+
+                    <a class="btn"
+                       href="{% url 'department_staff' department.id %}">
+                        Choose a Doctor →
+                    </a>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="empty">
+            <h2>No Departments Available</h2>
+            <p>
+                There are currently no active departments
+                available at {{ organization.name }}.
+            </p>
+        </div>
+    {% endif %}
+
+</main>
+
+<footer>
+    © 2026 SmartQueue. All rights reserved.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,810 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | SmartQueue</title>
+
+ 
+<style>
+    :root {
+        --navy: #04222B;
+        --navy-light: #032F35;
+        --teal: #10606F;
+        --teal-light: #D4EEEA;
+        --background: #E2F4F0;
+        --white: #FFFFFF;
+        --text: #04222B;
+        --muted: #54777B;
+        --border: #B8DCD6;
+        --green: #10606F;
+        --orange: #B45309;
+        --shadow: 0 5px 24px rgba(4, 34, 43, .10);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        background: var(--background);
+        color: var(--text);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    /* NAVIGATION BAR */
+
+    nav {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px 6%;
+        background: var(--navy);
+        color: white;
+        border-bottom: 3px solid var(--teal);
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: white;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -.6px;
+    }
+
+    .brand-icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        background: rgba(79, 184, 180, .20);
+        border: 1px solid rgba(79, 184, 180, .35);
+        border-radius: 13px;
+        color: #4FB8B4;
+        font-size: 23px;
+    }
+
+    .brand span:last-child small {
+        display: block;
+        color: #98D8D0;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 2px;
+    }
+
+    .nav-user {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #D4EEEA;
+        color: #10606F;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .user-info strong {
+        display: block;
+        color: white;
+        font-size: 13px;
+    }
+
+    .user-info small {
+        color: #98D8D0;
+        font-size: 11px;
+    }
+
+    .logout {
+        margin-left: 12px;
+        padding: 9px 15px;
+        border: 1px solid #1D8894;
+        border-radius: 8px;
+        color: white;
+        transition: .2s;
+    }
+
+    .logout:hover {
+        background: #032F35;
+    }
+
+    /* MAIN CONTENT */
+
+    main {
+        width: min(1240px, 90%);
+        margin: 36px auto 60px;
+    }
+
+    .welcome {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .eyebrow {
+        margin-bottom: 5px;
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    h1 {
+        color: var(--navy);
+        font-size: clamp(25px, 3vw, 34px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        line-height: 1.3;
+    }
+
+    .subtitle {
+        margin-top: 9px;
+        color: #54777B;
+        font-size: 14px;
+    }
+
+    .date-chip {
+        padding: 11px 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: white;
+        color: #10606F;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* MESSAGES */
+
+    .message-list {
+        margin-bottom: 22px;
+        list-style: none;
+    }
+
+    .message-list li {
+        margin-bottom: 9px;
+        padding: 14px 17px;
+        border: 1px solid #98D8D0;
+        border-left: 4px solid var(--teal);
+        border-radius: 10px;
+        background: #D4EEEA;
+        color: #032F35;
+    }
+
+    /* STATISTICS CARDS */
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 35px;
+    }
+
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: white;
+        box-shadow: var(--shadow);
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .stat-label {
+        color: #54777B;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .stat-icon {
+        display: grid;
+        place-items: center;
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        background: #D4EEEA;
+        font-size: 21px;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+        background: var(--teal-light);
+    }
+
+    .stat-number {
+        margin-top: 12px;
+        color: var(--navy);
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .stat-note {
+        margin-top: 7px;
+        color: #54777B;
+        font-size: 12px;
+    }
+
+    /* DASHBOARD SECTIONS */
+
+    .dashboard-section {
+        margin-top: 32px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 17px;
+    }
+
+    h2 {
+        color: var(--navy);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -.3px;
+    }
+
+    .section-subtitle {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .count {
+        padding: 6px 12px;
+        border-radius: 30px;
+        background: #D4EEEA;
+        color: #10606F;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* REQUEST LIST */
+
+    .request-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .request-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 195px;
+        align-items: center;
+        gap: 24px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: white;
+        box-shadow: var(--shadow);
+        transition: border-color .2s, transform .2s;
+    }
+
+    .request-row:hover {
+        border-color: #4FB8B4;
+        transform: translateY(-2px);
+    }
+
+    .request-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 26px;
+    }
+
+    .detail {
+        min-width: 0;
+    }
+
+    .request-details strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #54777B;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .request-details span {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--navy);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .accept-form {
+        min-width: 0;
+    }
+
+    .accept-button {
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 14px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--teal);
+        color: white;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .accept-button:hover {
+        background: #04222B;
+        box-shadow: 0 5px 15px #4FB8B433;
+    }
+
+    /* QUEUE TABLE */
+
+    .queue-panel {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: white;
+        box-shadow: var(--shadow);
+    }
+
+    .queue-row {
+        display: grid;
+        grid-template-columns: 100px minmax(120px, 1fr) minmax(120px, 1fr) 135px;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 24px;
+        border-bottom: 1px solid #B8DCD6;
+    }
+
+    .queue-row:last-child {
+        border-bottom: 0;
+    }
+
+    .queue-row:hover {
+        background: #F4FAF8;
+    }
+
+    .queue-header {
+        background: #D4EEEA;
+        color: #54777B;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .token {
+        color: var(--teal);
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .queue-patient {
+        color: var(--navy);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .queue-department {
+        color: #54777B;
+        overflow-wrap: anywhere;
+    }
+
+    .queue-status {
+        display: inline-flex;
+        justify-content: center;
+        width: fit-content;
+        max-width: 100%;
+        padding: 5px 10px;
+        border-radius: 30px;
+        background: #D4EEEA;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+        padding: 42px 20px;
+        border: 1px dashed #98D8D0;
+        border-radius: 14px;
+        background: white;
+        color: #54777B;
+        text-align: center;
+    }
+
+    .empty-icon {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 30px;
+    }
+
+    .empty-state strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--navy);
+        font-size: 15px;
+    }
+
+    /* FOOTER */
+
+    footer {
+        padding: 22px 5%;
+        border-top: 1px solid var(--border);
+        background: white;
+        color: #54777B;
+        text-align: center;
+        font-size: 11px;
+    }
+
+    footer strong {
+        color: var(--teal);
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 800px) {
+        nav {
+            padding: 15px 5%;
+        }
+
+        main {
+            width: 92%;
+            margin-top: 27px;
+        }
+
+        .request-row {
+            grid-template-columns: 1fr;
+        }
+
+        .accept-form {
+            width: 100%;
+        }
+
+        .queue-row {
+            grid-template-columns: 75px minmax(0, 1fr) minmax(0, 1fr);
+            gap: 12px;
+            padding: 17px;
+        }
+
+        .queue-row > :last-child {
+            grid-column: 2 / -1;
+        }
+
+        .queue-header > :last-child {
+            grid-column: 2 / -1;
+        }
+    }
+
+    @media (max-width: 520px) {
+        nav {
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .brand {
+            gap: 8px;
+            font-size: 18px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 19px;
+        }
+
+        .brand span:last-child small {
+            font-size: 8px;
+        }
+
+        .nav-user {
+            gap: 7px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 13px;
+        }
+
+        .user-info {
+            display: none;
+        }
+
+        .logout {
+            margin-left: 0;
+            padding: 7px 9px;
+            font-size: 11px;
+        }
+
+        .welcome {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .date-chip {
+            white-space: normal;
+        }
+
+        .stats {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .stat-card {
+            padding: 20px;
+        }
+
+        .stat-number {
+            font-size: 31px;
+        }
+
+        .request-row {
+            padding: 19px;
+        }
+
+        .request-details {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+        }
+
+        h2 {
+            font-size: 17px;
+        }
+
+        .queue-row {
+            grid-template-columns: 65px minmax(0, 1fr);
+            gap: 9px;
+            padding: 15px 12px;
+            font-size: 12px;
+        }
+
+        .queue-row > :nth-child(3),
+        .queue-row > :last-child {
+            grid-column: 2;
+        }
+
+        .queue-header > :nth-child(3),
+        .queue-header > :last-child {
+            grid-column: 2;
+        }
+
+        .queue-header {
+            font-size: 9px;
+        }
+
+        footer {
+            padding: 18px 6%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            scroll-behavior: auto !important;
+            transition: none !important;
+        }
+    }
+</style>
+
+
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+    <nav>
+        <a class="brand" href="{% url 'hospital_staff_dashboard' %}">
+            <span class="brand-icon">✚</span>
+            <span>
+                SmartQueue
+                <small>HOSPITAL STAFF PORTAL</small>
+            </span>
+        </a>
+
+        <div class="nav-user">
+            <div class="avatar">
+                {{ staff_account.user.get_full_name|default:"S"|slice:":1"|upper }}
+            </div>
+            <div class="user-info">
+                <strong>{{ staff_account.user.get_full_name|default:"Hospital Staff" }}</strong>
+                <small>Hospital Staff</small>
+            </div>
+            <a class="logout" href="{% url 'hospital_staff_logout' %}">
+                Log out ↗
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        <header class="welcome">
+            <div>
+                <p class="eyebrow">Hospital operations</p>
+                <h1>{{ hospital.name }}</h1>
+                <p class="subtitle">
+                    Welcome back! Manage patient requests and monitor your hospital queue.
+                </p>
+            </div>
+
+            <div class="date-chip">✦ &nbsp; Staff Dashboard</div>
+        </header>
+
+        {% if messages %}
+            <ul class="message-list">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <section class="stats" aria-label="Dashboard statistics">
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Pending Approvals</span>
+                    <span class="stat-icon">📋</span>
+                </div>
+                <div class="stat-number">{{ booking_requests|length }}</div>
+                <p class="stat-note">Paid requests awaiting your review</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Today's Queue</span>
+                    <span class="stat-icon">🏥</span>
+                </div>
+                <div class="stat-number">{{ queues|length }}</div>
+                <p class="stat-note">Tokens currently listed for your hospital</p>
+            </article>
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="requests-heading">
+            <div class="section-heading">
+                <div>
+                    <h2 id="requests-heading">Patient Requests</h2>
+                    <p class="section-subtitle">
+                        Review payments and approve new queue tokens.
+                    </p>
+                </div>
+                <span class="count">
+                    {{ booking_requests|length }} pending
+                </span>
+            </div>
+
+            {% if booking_requests %}
+                <div class="request-list">
+                    {% for item in booking_requests %}
+                        <article class="request-row">
+                            <div class="request-details">
+                                <div class="detail">
+                                    <strong>Patient</strong>
+                                    <span>{{ item.booking.patient.name }}</span>
+                                </div>
+
+                                <div class="detail">
+                                    <strong>Doctor</strong>
+                                    <span>{{ item.booking.doctor.name }}</span>
+                                </div>
+
+                                <div class="detail">
+                                    <strong>Department</strong>
+                                    <span>{{ item.booking.department.name }}</span>
+                                </div>
+
+                                <div class="detail">
+                                    <strong>Fee / Receipt</strong>
+                                    <span>
+                                        &#8377;{{ item.payment.amount }}
+                                        · {{ item.payment.receipt_number }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <form class="accept-form" method="POST"
+                                  action="{% url 'hospital_staff_accept_booking' item.booking.id %}">
+                                {% csrf_token %}
+                                <button class="accept-button" type="submit">
+                                    ✓ &nbsp; Accept &amp; Issue Token
+                                </button>
+                            </form>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon">✓</span>
+                    <strong>You're all caught up!</strong>
+                    No paid patient requests are waiting for approval.
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="dashboard-section" aria-labelledby="queue-heading">
+            <div class="section-heading">
+                <div>
+                    <h2 id="queue-heading">Today's Hospital Queue</h2>
+                    <p class="section-subtitle">
+                        Track issued tokens, patients and departments.
+                    </p>
+                </div>
+                <span class="count">{{ queues|length }} tokens</span>
+            </div>
+
+            {% if queues %}
+                <div class="queue-panel">
+                    <div class="queue-row queue-header">
+                        <span>Token</span>
+                        <span>Patient</span>
+                        <span>Department</span>
+                        <span>Status</span>
+                    </div>
+
+                    {% for queue in queues %}
+                        <div class="queue-row">
+                            <span class="token">#{{ queue.token_number }}</span>
+                            <span class="queue-patient">
+                                {{ queue.customer.name|default:"Patient" }}
+                            </span>
+                            <span class="queue-department">
+                                {{ queue.department.name }}
+                            </span>
+                            <span>
+                                <span class="queue-status">
+                                    {{ queue.get_status_display }}
+                                </span>
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon">🏥</span>
+                    <strong>No tokens issued yet</strong>
+                    New queue entries will appear here after a booking is approved.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        © SmartQueue · <strong>Smart Hospital Queue Management</strong>
+        · Staff Portal
+    </footer>
+</body>
+</html>

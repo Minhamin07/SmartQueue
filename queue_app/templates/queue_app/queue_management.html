@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Queue Management | SmartQueue</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071414;
+            color: white;
+            min-height: 100vh;
+        }
+
+        nav {
+            height: 70px;
+            background: #0b1f1f;
+            border-bottom: 1px solid #173838;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+        }
+
+        .logo {
+            color: #20c997;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #d7e5e3;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #20c997;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 50px auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .header h1 span {
+            color: #20c997;
+        }
+
+        .header p {
+            color: #9fb5b2;
+        }
+
+        .queue-card {
+            background: #0c2222;
+            border: 1px solid #173b39;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+        .token {
+            min-width: 100px;
+        }
+
+        .token small {
+            color: #8fa6a3;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .token h2 {
+            color: #20c997;
+            font-size: 32px;
+        }
+
+        .details {
+            flex: 1;
+        }
+
+        .details h3 {
+            margin-bottom: 7px;
+        }
+
+        .details p {
+            color: #9fb5b2;
+            font-size: 14px;
+            margin: 4px 0;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #123a32;
+            color: #20c997;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .serve {
+            background: #20c997;
+            color: #061313;
+        }
+
+        .complete {
+            border: 1px solid #20c997;
+            color: #20c997;
+            background: transparent;
+        }
+
+        .skip {
+            border: 1px solid #7b5757;
+            color: #d99b9b;
+            background: transparent;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            background: #0c2222;
+            border: 1px solid #173b39;
+            border-radius: 12px;
+            color: #9fb5b2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            border-top: 1px solid #173838;
+            color: #718582;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+
+            .queue-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+
+<body>
+
+
+<nav>
+
+    <div class="logo">
+        SmartQueue
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{% url 'home' %}">
+            Home
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>
+            Queue <span>Management</span>
+        </h1>
+
+        <p>
+            Manage waiting customers and control the active queue.
+        </p>
+
+    </div>
+
+
+    {% if queues %}
+
+        {% for queue in queues %}
+
+            <div class="queue-card">
+
+
+                <div class="token">
+
+                    <small>
+                        Token
+                    </small>
+
+                    <h2>
+                        #{{ queue.token_number }}
+                    </h2>
+
+                </div>
+
+
+                <div class="details">
+
+                    <h3>
+                        {{ queue.customer.name }}
+                    </h3>
+
+                    <p>
+                        Service:
+                        {{ queue.service.name }}
+                    </p>
+
+                    {% if queue.department %}
+
+                        <p>
+                            Department:
+                            {{ queue.department.name }}
+                        </p>
+
+                    {% endif %}
+
+
+                    {% if queue.staff_member %}
+
+                        <p>
+                            Doctor/Staff:
+                            {{ queue.staff_member.name }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <span class="status">
+                        {{ queue.status|title }}
+                    </span>
+
+                </div>
+
+
+                <div class="actions">
+
+
+                    {% if queue.status == 'waiting' %}
+
+                        <a
+                            href="{% url 'serve_queue' queue.id %}"
+                            class="btn serve"
+                        >
+                            Call Next
+                        </a>
+
+                        <a
+                            href="{% url 'skip_queue' queue.id %}"
+                            class="btn skip"
+                        >
+                            Skip
+                        </a>
+
+                    {% elif queue.status == 'serving' %}
+
+                        <a
+                            href="{% url 'complete_queue' queue.id %}"
+                            class="btn complete"
+                        >
+                            Complete
+                        </a>
+
+                    {% endif %}
+
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>
+                No Active Queue
+            </h2>
+
+            <p>
+                There are currently no waiting customers.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+</div>
+
+
+<footer>
+
+    © 2026 SmartQueue. All rights reserved.
+
+</footer>
+
+
+</body>
+
+</html>

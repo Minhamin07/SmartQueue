@@ -1,0 +1,1026 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQueue | Hospital Management</title>
+
+
+    <style>
+        :root {
+            --bg: #06313A;
+            --dark: #04252D;
+            --panel: #073640;
+            --panel2: #0B414A;
+            --green: #48BDB7;
+            --teal: #4FBDB7;
+            --text: #F1FAF8;
+            --muted: #B8D4D5;
+            --line: #278E91;
+            --form-bg: #E1F3EF;
+            --input-bg: #FFFFFF;
+            --input-border: #8AD9D0;
+            --heading: #062A3A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(4, 37, 45, 0.97);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar {
+            width: 88%;
+            max-width: 1400px;
+            min-height: 76px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--teal);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .nav-links a:hover {
+            color: var(--green);
+        }
+
+        .nav-links .nav-login {
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 9px 17px;
+            color: var(--text);
+        }
+
+        .nav-links .nav-register {
+            background: var(--green);
+            color: var(--heading);
+            padding: 10px 20px;
+            border-radius: 7px;
+            font-weight: 800;
+        }
+
+        .nav-links .nav-register:hover {
+            background: #79D9D0;
+            color: var(--heading);
+        }
+
+        /* HERO */
+
+        .hero {
+            min-height: 590px;
+            padding: 75px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 55px;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(
+                    circle at 85% 30%,
+                    rgba(79, 189, 183, 0.17),
+                    transparent 34%
+                ),
+                linear-gradient(120deg, #04252D, #073640);
+        }
+
+        .hero-content {
+            width: 54%;
+            max-width: 700px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 5vw, 66px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 span {
+            display: block;
+            color: var(--green);
+        }
+
+        .hero-description {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 620px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 800;
+            transition: 0.25s;
+        }
+
+        .primary-btn {
+            background: var(--green);
+            color: var(--heading);
+            border: 1px solid var(--green);
+        }
+
+        .primary-btn:hover {
+            background: #79D9D0;
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            color: var(--text);
+            border: 1px solid var(--line);
+            background: rgba(7, 54, 64, 0.75);
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        /* HERO HOSPITAL CARD */
+
+        .hero-visual {
+            width: 43%;
+            max-width: 500px;
+            padding: 24px;
+            border: 1px solid rgba(79, 189, 183, 0.3);
+            border-radius: 23px;
+            background:
+                radial-gradient(
+                    circle at top right,
+                    rgba(79, 189, 183, 0.15),
+                    transparent 60%
+                ),
+                var(--panel);
+        }
+
+        .hospital-card {
+            width: 100%;
+            padding: 28px;
+            border: 1px solid rgba(79, 189, 183, 0.24);
+            border-radius: 17px;
+            background: linear-gradient(145deg, #0B414A, #04252D);
+        }
+
+        .medical-icon {
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 26px;
+            border: 2px solid var(--green);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            font-size: 75px;
+            font-weight: 400;
+            line-height: 1;
+        }
+
+        .visual-label {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .hospital-card h2 {
+            font-size: 24px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .hospital-card > p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .visual-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .visual-feature {
+            padding: 14px;
+            border: 1px solid rgba(79, 189, 183, 0.2);
+            background: rgba(11, 65, 74, 0.75);
+            border-radius: 11px;
+        }
+
+        .visual-feature strong {
+            display: block;
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .visual-feature strong span {
+            color: var(--green);
+        }
+
+        .visual-feature small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* COMMON SECTIONS */
+
+        .section {
+            padding: 80px 8%;
+            border-top: 1px solid rgba(39, 142, 145, 0.35);
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .section-label {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .section-heading h2 {
+            font-size: 34px;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .section-heading h2 span {
+            color: var(--green);
+        }
+
+        .section-heading > p {
+            max-width: 650px;
+            margin: auto;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .section-line {
+            width: 48px;
+            height: 3px;
+            border-radius: 5px;
+            background: var(--green);
+            margin: 18px auto;
+        }
+
+        /* ABOUT */
+
+        .about {
+            background: #052D35;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 45px;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .about-text h3 span {
+            color: var(--green);
+        }
+
+        .about-text p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .about-highlight {
+            background: var(--form-bg);
+            color: var(--heading);
+            border: 1px solid var(--input-border);
+            border-left: 4px solid var(--green);
+            padding: 28px;
+            border-radius: 12px;
+        }
+
+        .about-highlight .highlight-icon {
+            color: #278E91;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .about-highlight h3 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .about-highlight p {
+            color: #315D63;
+            font-size: 14px;
+        }
+
+        /* FEATURES */
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            padding: 27px;
+            border-radius: 13px;
+            background: var(--panel);
+            border: 1px solid rgba(79, 189, 183, 0.22);
+            transition: 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--green);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(79, 189, 183, 0.12);
+            border: 1px solid rgba(79, 189, 183, 0.35);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* HOW IT WORKS */
+
+        .how-it-works {
+            background: #052D35;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .step {
+            text-align: center;
+            padding: 25px 15px;
+            background: var(--panel);
+            border: 1px solid rgba(79, 189, 183, 0.22);
+            border-radius: 13px;
+        }
+
+        .step-number {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 17px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--heading);
+            background: var(--green);
+            border: 1px solid var(--green);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .step h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* CALL TO ACTION */
+
+        .cta {
+            padding: 65px 8%;
+            text-align: center;
+            background: var(--bg);
+        }
+
+        .cta-box {
+            max-width: 1000px;
+            margin: auto;
+            padding: 45px 25px;
+            border: 1px solid rgba(79, 189, 183, 0.3);
+            border-radius: 18px;
+            background:
+                radial-gradient(
+                    circle at 50% 0,
+                    rgba(79, 189, 183, 0.15),
+                    transparent 65%
+                ),
+                var(--panel);
+        }
+
+        .cta h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .cta h2 span {
+            color: var(--green);
+        }
+
+        .cta p {
+            color: var(--muted);
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--line);
+            background: var(--dark);
+            padding: 28px 8%;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-brand {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .footer-brand span {
+            color: var(--green);
+        }
+
+        .footer-container > p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer-links a:hover {
+            color: var(--green);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            .navbar {
+                width: 92%;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 65px 5%;
+                gap: 30px;
+            }
+
+            .hero-content {
+                width: 53%;
+            }
+
+            .hero-visual {
+                width: 47%;
+                padding: 16px;
+            }
+
+            .hospital-card {
+                padding: 22px;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 16px 0;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 13px 18px;
+            }
+
+            .nav-links a {
+                font-size: 13px;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 55px 6%;
+                gap: 35px;
+            }
+
+            .hero-content,
+            .hero-visual {
+                width: 100%;
+                max-width: 520px;
+            }
+
+            .hero h1 {
+                font-size: 42px;
+                letter-spacing: -1px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .section {
+                padding: 55px 6%;
+            }
+
+            .section-heading h2 {
+                font-size: 27px;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .features,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .cta {
+                padding: 45px 6%;
+            }
+
+            .cta h2 {
+                font-size: 25px;
+            }
+
+            .footer-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="navbar">
+            <a href="{% url 'landing' %}" class="logo">
+                Smart<span>Queue</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'landing' %}">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="{% url 'hospital_staff_login' %}" class="nav-login">Hospital Staff</a>
+                <a href="{% url 'login' %}" class="nav-login">Login</a>
+                <a href="{% url 'register' %}" class="nav-register">
+                    Register
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+                <div class="hero-label">
+                    Smart Hospital Management System
+                </div>
+
+                <h1>
+                    Better healthcare.
+                    <span>Less waiting.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Manage your hospital visits with ease.
+                    Choose a department, find a doctor, request an
+                    appointment, and track your queue through one
+                    convenient platform.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'register' %}" class="primary-btn">
+                        Get Started &rarr;
+                    </a>
+
+                    <a href="{% url 'login' %}" class="secondary-btn">
+                        Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hospital-card">
+
+                    <div class="medical-icon">+</div>
+
+                    <div class="visual-label">
+                        YOUR HEALTH, ORGANISED
+                    </div>
+
+                    <h2>Healthcare made simpler.</h2>
+
+                    <p>
+                        From appointment requests to queue updates,
+                        keep your hospital visit organised in one place.
+                    </p>
+
+                    <div class="visual-features">
+                        <div class="visual-feature">
+                            <strong><span>✚</span> Doctor Booking</strong>
+                            <small>
+                                Find your department and request
+                                an appointment.
+                            </small>
+                        </div>
+
+                        <div class="visual-feature">
+                            <strong><span>◷</span> Queue Tracking</strong>
+                            <small>
+                                Follow your appointment and
+                                queue status.
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section class="section about" id="about">
+            <div class="section-container">
+
+                <div class="section-heading">
+                    <div class="section-label">ABOUT OUR SYSTEM</div>
+                    <h2>About <span>SmartQueue</span></h2>
+                    <div class="section-line"></div>
+                    <p>
+                        A convenient digital platform for a more
+                        organised hospital experience.
+                    </p>
+                </div>
+
+                <div class="about-content">
+
+                    <div class="about-text">
+                        <h3>
+                            Making hospital visits
+                            <span>simpler.</span>
+                        </h3>
+
+                        <p>
+                            SmartQueue Hospital Management System helps
+                            patients register, explore hospital departments,
+                            find doctors, and request appointments online.
+                        </p>
+
+                        <p>
+                            Patients can view appointment updates and track
+                            their queue status without needing to stand in a
+                            physical queue for every update.
+                        </p>
+
+                        <p>
+                            Hospital staff can manage appointment requests
+                            and update their status through the system.
+                        </p>
+                    </div>
+
+                    <div class="about-highlight">
+                        <div class="highlight-icon">✚</div>
+                        <h3>Patient-first experience</h3>
+                        <p>
+                            Keep appointments, doctor information, and
+                            queue updates organised in one place.
+                            Spend less time waiting and more time
+                            focusing on your visit.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES SECTION -->
+        <section class="section" id="features">
+            <div class="section-container">
+
+                <div class="section-heading">
+                    <div class="section-label">SYSTEM FEATURES</div>
+                    <h2>Everything in one place</h2>
+                    <div class="section-line"></div>
+                    <p>
+                        Useful features designed to make hospital
+                        appointments easier to manage.
+                    </p>
+                </div>
+
+                <div class="features">
+
+                    <div class="feature-card">
+                        <div class="feature-icon">♙</div>
+                        <h3>Patient Registration</h3>
+                        <p>
+                            Create an account and access your hospital
+                            appointment information in one place.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">✚</div>
+                        <h3>Doctor & Department Selection</h3>
+                        <p>
+                            Explore available hospital departments
+                            and find a suitable doctor.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">▦</div>
+                        <h3>Appointment Requests</h3>
+                        <p>
+                            Submit appointment requests and check
+                            their current status.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">◷</div>
+                        <h3>Queue Tracking</h3>
+                        <p>
+                            View queue information and follow
+                            progress for your hospital visit.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">✓</div>
+                        <h3>Appointment Updates</h3>
+                        <p>
+                            Check whether your appointment is pending,
+                            accepted, rejected, or completed.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">▤</div>
+                        <h3>Hospital Administration</h3>
+                        <p>
+                            Give hospital staff tools to manage
+                            appointments and patient queue status.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="section how-it-works" id="how-it-works">
+            <div class="section-container">
+
+                <div class="section-heading">
+                    <div class="section-label">SIMPLE PROCESS</div>
+                    <h2>How It Works</h2>
+                    <div class="section-line"></div>
+                    <p>
+                        Follow a few simple steps to organise your
+                        hospital visit.
+                    </p>
+                </div>
+
+                <div class="steps">
+
+                    <div class="step">
+                        <div class="step-number">01</div>
+                        <h3>Register / Login</h3>
+                        <p>
+                            Create your patient account and sign in
+                            to get started.
+                        </p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">02</div>
+                        <h3>Choose a Doctor</h3>
+                        <p>
+                            Select a hospital department and
+                            browse available doctors.
+                        </p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">03</div>
+                        <h3>Request Appointment</h3>
+                        <p>
+                            Submit your appointment request and
+                            review its status.
+                        </p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">04</div>
+                        <h3>Track Your Queue</h3>
+                        <p>
+                            Follow your appointment and queue
+                            updates through the system.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CALL TO ACTION -->
+        <section class="cta">
+            <div class="cta-box">
+                <h2>
+                    Your hospital visit,
+                    <span>made simpler.</span>
+                </h2>
+
+                <p>
+                    Get started with a more organised way to manage
+                    hospital appointments and queue updates.
+                </p>
+
+                <a href="{% url 'register' %}" class="primary-btn">
+                    Register as a Patient &rarr;
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+
+            <a href="{% url 'landing' %}" class="footer-brand">
+                Smart<span>Queue</span>
+            </a>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+            </div>
+
+            <p>&copy; 2026 SmartQueue. All rights reserved.</p>
+
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Services | SmartQueue</title>
+
+    
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
+        color: #07303a;
+    }
+
+    nav {
+        background: #03232a;
+        padding: 14px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        color: #67d4c8;
+        font-size: 22px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    nav a {
+        color: #e0eeee;
+        text-decoration: none;
+        font-size: 15px;
+    }
+
+    .page-header {
+        text-align: center;
+        padding: 28px 20px 22px;
+        color: white;
+    }
+
+    .page-header h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        font-size: 17px;
+        color: #d5e9e8;
+        line-height: 1.5;
+    }
+
+    main {
+        padding: 10px 7% 35px;
+    }
+
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: stretch;
+    }
+
+    .service-card {
+        background: #e5f3f1;
+        border: 2px solid #61d1c8;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 240px;
+    }
+
+    .service-card h2 {
+        font-size: 21px;
+        line-height: 1.35;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .description {
+        font-size: 16px;
+        color: #587781;
+        line-height: 1.55;
+        margin-bottom: 14px;
+    }
+
+    .average-time {
+        font-size: 16px;
+        font-weight: bold;
+        color: #126a79;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+
+    .card-action {
+        margin-top: auto;
+        width: 100%;
+    }
+
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 11px 10px;
+        border: none;
+        border-radius: 8px;
+        background: #126a79;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        font-size: 15px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn:hover {
+        background: #0b5664;
+    }
+
+    .empty-message {
+        background: #e5f3f1;
+        border: 2px solid #61d1c8;
+        border-radius: 14px;
+        padding: 25px;
+        text-align: center;
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .empty-message h2 {
+        font-size: 22px;
+        margin-bottom: 10px;
+    }
+
+    .back-link {
+        display: block;
+        color: #e0eeee;
+        text-align: center;
+        text-decoration: none;
+        margin: 24px auto 0;
+        font-size: 15px;
+    }
+
+    footer {
+        background: #03232a;
+        color: #a8c5c5;
+        padding: 16px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    @media (max-width: 1050px) {
+        .service-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .service-grid {
+            grid-template-columns: 1fr;
+        }
+
+        main {
+            padding-left: 5%;
+            padding-right: 5%;
+        }
+
+        .page-header h1 {
+            font-size: 27px;
+        }
+
+        .page-header p {
+            font-size: 15px;
+        }
+
+        .service-card {
+            min-height: 210px;
+            padding: 18px;
+        }
+
+        .service-card h2 {
+            font-size: 20px;
+        }
+
+        .description,
+        .average-time {
+            font-size: 15px;
+        }
+
+        .btn {
+            font-size: 15px;
+        }
+    }
+</style>
+
+    {% include "queue_app/includes/theme_head.html" %}
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="logo">SmartQueue</a>
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{% url 'department_list' organization.id %}">← Back</a>
+        &nbsp;&nbsp;&nbsp;
+
+        {% if request.session.customer_id %}
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% include "queue_app/includes/flow_progress.html" with current_step=3 %}
+
+<header class="page-header">
+    <h1>Select a Service</h1>
+    <p>{{ department.name }} — {{ organization.name }}</p>
+</header>
+
+<main>
+
+    {% if services %}
+        <div class="service-grid">
+
+            {% for service in services %}
+                <article class="service-card">
+
+                    <h2>{{ service.name }}</h2>
+
+                    <p class="description">
+                        {% if service.description %}
+                            {{ service.description }}
+                        {% else %}
+                            Select this service to continue with your queue registration.
+                        {% endif %}
+                    </p>
+
+                    <p class="average-time">
+                        Average time: {{ service.average_service_time }} minutes
+                    </p>
+
+                    <div class="card-action">
+
+                        {% if department %}
+                            <a
+                                href="{% url 'service_staff' department.id service.id %}"
+                                class="btn">
+                                Select Doctor →
+                            </a>
+                        {% else %}
+                            <form method="POST" action="{% url 'generate_token' %}">
+                                {% csrf_token %}
+
+                                <input
+                                    type="hidden"
+                                    name="service_id"
+                                    value="{{ service.id }}">
+
+                                <button type="submit" class="btn">
+                                    Get a Token →
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h2>No Services Available</h2>
+            <p>There are currently no active services in this department.</p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    © 2026 SmartQueue. All rights reserved.
+</footer>
+
+</body>
+</html>
