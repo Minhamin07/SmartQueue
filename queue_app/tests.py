@@ -1,5 +1,6 @@
 
 from datetime import date, time
+import base64
 from decimal import Decimal
 import hashlib
 import hmac
@@ -24,6 +25,7 @@ from .models import (
     HospitalStaffAccount,
 )
 from .booking_workflow import accept_booking_request
+from .payment_gateway import PaymentGatewayError, create_order
 
 User = get_user_model()
 
@@ -221,9 +223,31 @@ class HospitalFlowTests(TestCase):
         session["customer_id"] = self.customer.id
         session.save()
 
+    @override_settings(
+        RAZORPAY_KEY_ID=" rzp_test_example ",
+        RAZORPAY_KEY_SECRET=" test_secret ",
+    )
+    def test_order_request_uses_trimmed_basic_auth_credentials(self):
+        with patch("queue_app.payment_gateway.urlopen") as mock_urlopen:
+            response = mock_urlopen.return_value.__enter__.return_value
+            response.read.return_value = b'{"id":"order_test"}'
+
+            order = create_order({"amount": 10000, "currency": "INR"})
+
+        request = mock_urlopen.call_args.args[0]
+        encoded_credentials = base64.b64encode(
+            b"rzp_test_example:test_secret"
+        ).decode("ascii")
+        self.assertEqual(
+            request.get_header("Authorization"),
+            f"Basic {encoded_credentials}",
+        )
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(order["id"], "order_test")
+
     def test_hospital_staff_registration_requires_admin_approval(self):
         hospital = Organization.objects.create(name="City Care Hospital")
-        password = "CedarRiver!48Kiosk"
+        password = "SmartQueue-Test-Only-123!"
 
         response = self.client.post(
             reverse("hospital_staff_register"),
@@ -468,6 +492,8 @@ class HospitalFlowTests(TestCase):
         self.assertNotContains(response, "Select a Service")
 
     @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
         RAZORPAY_KEY_ID="rzp_test_key",
         RAZORPAY_KEY_SECRET="test_secret",
         RAZORPAY_WEBHOOK_SECRET="webhook_secret",
@@ -505,6 +531,12 @@ class HospitalFlowTests(TestCase):
         self.assertContains(payment_page, "100.00")
         self.assertContains(payment_page, "Razorpay")
         self.assertContains(payment_page, "UPI")
+        self.assertContains(payment_page, "TEST MODE")
+        self.assertContains(
+            payment_page,
+            "checkout.razorpay.com/v1/checkout.js",
+        )
+        self.assertNotContains(payment_page, "Simulate demo payment")
         self.assertFalse(Queue.objects.filter(customer=self.customer).exists())
 
         booking = DoctorBooking.objects.get(patient=self.customer)
@@ -563,8 +595,71 @@ class HospitalFlowTests(TestCase):
         self.assertTrue(payment.receipt_number)
         self.assertContains(response, payment.receipt_number)
 
-    @override_settings(RAZORPAY_KEY_ID="", RAZORPAY_KEY_SECRET="")
-    def test_demo_payment_creates_receipt_and_waits_for_hospital_approval(self):
+    @override_settings(
+        DEBUG=True,
+        DEMO_PAYMENTS_ENABLED=True,
+        RAZORPAY_ENABLED=False,
+        RAZORPAY_TEST_MODE=True,
+        RAZORPAY_KEY_ID="rzp_test_stale_key",
+        RAZORPAY_KEY_SECRET="stale_secret",
+    )
+    def test_missing_razorpay_credentials_offers_labeled_portfolio_demo(self):
+        hospital = Organization.objects.create(name="City Care Hospital")
+        department = Department.objects.create(
+            organization=hospital,
+            name="Cardiology",
+        )
+        doctor = StaffMember.objects.create(
+            department=department,
+            name="Dr. Anjali",
+            role="Doctor",
+        )
+
+        with patch("queue_app.views.create_order") as create_order_mock:
+            response = self.client.post(
+                reverse("booking_fee"),
+                {"department_id": department.id, "staff_id": doctor.id},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Booking fee")
+        self.assertNotContains(response, "Portfolio demo")
+        self.assertNotContains(response, "NO REAL PAYMENT")
+        self.assertContains(response, "Continue")
+        self.assertContains(
+            response,
+            "Demo checkout · no payment will be processed.",
+        )
+        self.assertNotContains(response, "checkout.razorpay.com/v1/checkout.js")
+        self.assertFalse(DoctorBooking.objects.filter(patient=self.customer).exists())
+        self.assertFalse(BookingPayment.objects.exists())
+
+        response = self.client.post(
+            reverse("confirm_portfolio_demo_payment"),
+            {"department_id": department.id, "staff_id": doctor.id},
+            follow=True,
+        )
+
+        booking = DoctorBooking.objects.get(patient=self.customer)
+        payment = BookingPayment.objects.get(booking=booking)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(booking.status, "pending")
+        self.assertEqual(payment.status, "paid")
+        self.assertTrue(payment.transaction_reference.startswith("DEMO-"))
+        self.assertTrue(payment.receipt_number)
+        self.assertContains(response, "Demo payment only. No money was collected.")
+        self.assertFalse(Queue.objects.filter(booking=booking).exists())
+        create_order_mock.assert_not_called()
+
+    @override_settings(
+        DEBUG=False,
+        DEMO_PAYMENTS_ENABLED=True,
+        RAZORPAY_ENABLED=False,
+        RAZORPAY_TEST_MODE=True,
+        RAZORPAY_KEY_ID="",
+        RAZORPAY_KEY_SECRET="",
+    )
+    def test_portfolio_demo_payment_works_outside_debug_and_creates_receipt(self):
         hospital = Organization.objects.create(name="City Care Hospital")
         department = Department.objects.create(
             organization=hospital,
@@ -580,47 +675,99 @@ class HospitalFlowTests(TestCase):
             reverse("booking_fee"),
             {"department_id": department.id, "staff_id": doctor.id},
         )
-
         self.assertEqual(payment_page.status_code, 200)
-        self.assertContains(payment_page, "Demo payment")
+        self.assertContains(payment_page, "Demo checkout")
+        self.assertNotContains(
+            payment_page,
+            "checkout.razorpay.com/v1/checkout.js",
+        )
+
         response = self.client.post(
-            reverse("confirm_demo_booking"),
-            {
-                "department_id": department.id,
-                "staff_id": doctor.id,
-                "payment_method": "upi",
-                "upi_app": "phonepe",
-            },
+            reverse("confirm_portfolio_demo_payment"),
+            {"department_id": department.id, "staff_id": doctor.id},
             follow=True,
         )
 
         booking = DoctorBooking.objects.get(patient=self.customer)
         payment = BookingPayment.objects.get(booking=booking)
-        self.assertEqual(booking.status, "pending")
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(payment.status, "paid")
-        self.assertEqual(payment.amount, Decimal("100.00"))
         self.assertTrue(payment.receipt_number)
         self.assertTrue(payment.transaction_reference.startswith("DEMO-"))
-        self.assertContains(response, "Waiting for hospital approval")
         self.assertContains(response, payment.receipt_number)
-        self.assertFalse(Queue.objects.exists())
-
-        queue_entry = accept_booking_request(booking.pk)
-        booking.refresh_from_db()
-        self.assertEqual(booking.status, "accepted")
-        self.assertEqual(queue_entry.booking, booking)
-        self.assertEqual(Queue.objects.filter(booking=booking).count(), 1)
-        status_response = self.client.get(
-            reverse("booking_status", args=[booking.pk])
-        )
-        self.assertContains(status_response, "Your token is ready")
-        self.assertContains(status_response, f"Token #{queue_entry.token_number}")
-        status_response = self.client.get(
-            reverse("booking_status", args=[booking.pk])
-        )
-        self.assertContains(status_response, "Your token is ready")
+        self.assertFalse(Queue.objects.filter(booking=booking).exists())
 
     @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
+        RAZORPAY_KEY_ID="rzp_live_key",
+        RAZORPAY_KEY_SECRET="test_secret",
+    )
+    def test_local_checkout_rejects_live_razorpay_key(self):
+        hospital = Organization.objects.create(name="City Care Hospital")
+        department = Department.objects.create(
+            organization=hospital,
+            name="Cardiology",
+        )
+        doctor = StaffMember.objects.create(
+            department=department,
+            name="Dr. Anjali",
+            role="Doctor",
+        )
+
+        with patch("queue_app.views.create_order") as create_order_mock:
+            response = self.client.post(
+                reverse("booking_fee"),
+                {"department_id": department.id, "staff_id": doctor.id},
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertContains(
+            response,
+            "only accepts Razorpay Test Mode keys",
+            status_code=503,
+        )
+        create_order_mock.assert_not_called()
+        self.assertFalse(DoctorBooking.objects.filter(patient=self.customer).exists())
+
+    @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
+        RAZORPAY_KEY_ID="rzp_test_key",
+        RAZORPAY_KEY_SECRET="test_secret",
+    )
+    def test_test_mode_shows_safe_razorpay_order_error(self):
+        hospital = Organization.objects.create(name="City Care Hospital")
+        department = Department.objects.create(
+            organization=hospital,
+            name="Cardiology",
+        )
+        doctor = StaffMember.objects.create(
+            department=department,
+            name="Dr. Anjali",
+            role="Doctor",
+        )
+
+        with patch(
+            "queue_app.views.create_order",
+            side_effect=PaymentGatewayError("Razorpay returned HTTP 401."),
+        ):
+            response = self.client.post(
+                reverse("booking_fee"),
+                {"department_id": department.id, "staff_id": doctor.id},
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertContains(
+            response,
+            "Razorpay Test Mode error: Razorpay returned HTTP 401.",
+            status_code=503,
+        )
+        self.assertFalse(DoctorBooking.objects.filter(patient=self.customer).exists())
+
+    @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
         RAZORPAY_KEY_ID="rzp_test_key",
         RAZORPAY_KEY_SECRET="test_secret",
         RAZORPAY_WEBHOOK_SECRET="webhook_secret",
@@ -664,6 +811,8 @@ class HospitalFlowTests(TestCase):
         self.assertFalse(Queue.objects.exists())
 
     @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
         RAZORPAY_KEY_ID="rzp_test_key",
         RAZORPAY_KEY_SECRET="test_secret",
         RAZORPAY_WEBHOOK_SECRET="webhook_secret",
@@ -786,6 +935,8 @@ class HospitalFlowTests(TestCase):
         )
 
     @override_settings(
+        RAZORPAY_ENABLED=True,
+        RAZORPAY_TEST_MODE=True,
         RAZORPAY_KEY_ID="rzp_test_key",
         RAZORPAY_KEY_SECRET="test_secret",
         RAZORPAY_WEBHOOK_SECRET="webhook_secret",

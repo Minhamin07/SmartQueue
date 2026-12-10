@@ -17,8 +17,8 @@ class PaymentGatewayError(Exception):
 
 
 def _request(method, path, payload=None):
-    key_id = settings.RAZORPAY_KEY_ID
-    key_secret = settings.RAZORPAY_KEY_SECRET
+    key_id = settings.RAZORPAY_KEY_ID.strip()
+    key_secret = settings.RAZORPAY_KEY_SECRET.strip()
     if not key_id or not key_secret:
         raise PaymentGatewayError("Razorpay API keys are not configured.")
 

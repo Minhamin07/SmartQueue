@@ -17,6 +17,12 @@ SECRET_KEY = os.environ.get(
 )
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+DEMO_PAYMENTS_ENABLED = (
+    os.environ.get(
+        "DEMO_PAYMENTS_ENABLED",
+        "true" if DEBUG else "false"
+    ).strip().lower() == "true"
+)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -41,6 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -123,8 +130,17 @@ USE_TZ = True
 
 
 # Static files
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # Email configuration
@@ -136,12 +152,18 @@ MAILERS = {
 }
 
 
-# Razorpay configuration
-RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
-RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+# Enable only when this app should send API requests to Razorpay.
+RAZORPAY_ENABLED = (
+    os.environ.get("RAZORPAY_ENABLED", "false").strip().lower() == "true"
+)
+RAZORPAY_TEST_MODE = (
+    os.environ.get("RAZORPAY_TEST_MODE", "true").strip().lower() == "true"
+)
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_WEBHOOK_SECRET = os.environ.get(
     "RAZORPAY_WEBHOOK_SECRET", ""
-)
+).strip()
 
 
 # Default primary key

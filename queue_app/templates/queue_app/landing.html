@@ -50,20 +50,14 @@
 
         /* NAVBAR */
 
-        nav {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(4, 37, 45, 0.97);
-            border-bottom: 1px solid var(--line);
-            backdrop-filter: blur(12px);
-        }
-
+        
         .navbar {
-            width: 88%;
-            max-width: 1400px;
+            width: 100%;
+            max-width: none;
             min-height: 76px;
-            margin: auto;
+            margin: 0;
+            padding: 0 30px;
+            box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -81,42 +75,13 @@
             color: var(--teal);
         }
 
-        .nav-links {
+       .nav-links {
             display: flex;
             align-items: center;
             gap: 27px;
+            margin-left: auto;
         }
 
-        .nav-links a {
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 600;
-            transition: 0.25s;
-        }
-
-        .nav-links a:hover {
-            color: var(--green);
-        }
-
-        .nav-links .nav-login {
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            padding: 9px 17px;
-            color: var(--text);
-        }
-
-        .nav-links .nav-register {
-            background: var(--green);
-            color: var(--heading);
-            padding: 10px 20px;
-            border-radius: 7px;
-            font-weight: 800;
-        }
-
-        .nav-links .nav-register:hover {
-            background: #79D9D0;
-            color: var(--heading);
-        }
 
         /* HERO */
 
@@ -696,6 +661,59 @@
                 flex-wrap: wrap;
                 justify-content: center;
             }
+
+        
+/* Navbar alignment for mobile and desktop */
+            .navbar {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0 20px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                margin-left: auto;
+                gap: 8px;
+                flex-shrink: 0;
+                }
+
+            .logo {
+                flex-shrink: 0;
+                font-size: 25px;
+                white-space: nowrap;
+               }
+
+            .nav-links .nav-login {
+                white-space: nowrap;
+               }
+
+/* Smaller phones */
+        @media (max-width: 480px) {
+            .navbar {
+                min-height: 64px;
+                padding: 0 12px;
+                gap: 6px;
+           }
+
+            .logo {
+                font-size: 21px;
+           }
+
+            .nav-links .nav-login {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+          }
+
         }
     </style>
 
@@ -704,25 +722,21 @@
 <body>
 
     <!-- NAVBAR -->
-    <nav>
-        <div class="navbar">
-            <a href="{% url 'landing' %}" class="logo">
-                Smart<span>Queue</span>
-            </a>
+        <!-- NAVBAR -->
+    <!-- NAVBAR -->
+<nav>
+    <div class="navbar">
+        <a href="{% url 'landing' %}" class="logo">
+            Smart<span>Queue</span>
+        </a>
 
-            <div class="nav-links">
-                <a href="{% url 'landing' %}">Home</a>
-                <a href="#about">About</a>
-                <a href="#features">Features</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="{% url 'hospital_staff_login' %}" class="nav-login">Hospital Staff</a>
-                <a href="{% url 'login' %}" class="nav-login">Login</a>
-                <a href="{% url 'register' %}" class="nav-register">
-                    Register
-                </a>
-            </div>
+        <div class="nav-links">
+            <a href="{% url 'hospital_staff_login' %}" class="nav-login">
+                Hospital Staff
+            </a>
         </div>
-    </nav>
+    </div>
+</nav>
 
     <main>
 

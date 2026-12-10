@@ -94,8 +94,8 @@ urlpatterns = [
     ),
     path(
         "booking-fee/demo/confirm/",
-        views.confirm_demo_booking,
-        name="confirm_demo_booking",
+        views.confirm_portfolio_demo_payment,
+        name="confirm_portfolio_demo_payment",
     ),
     path(
         "bookings/<int:booking_id>/status/",

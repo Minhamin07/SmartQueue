@@ -4,8 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f8fa">
     <title>Booking Fee | SmartQueue</title>
     <style>
+        :root {
+            color-scheme: light;
+            --ink: #172b4d;
+            --muted: #64748b;
+            --line: #e5eaf0;
+            --brand: #126a79;
+            --brand-dark: #0c5663;
+            --surface: #ffffff;
+            --page: #f5f8fa;
+            --success: #16835d;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,281 +27,639 @@
 
         body {
             min-height: 100vh;
-            background: linear-gradient(120deg, #062f36, #07505a, #1a8b8f);
-            color: #07303a;
-            font-family: Arial, sans-serif;
+            background: var(--page);
+            color: var(--ink);
+            font-family: "DM Sans", "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
-        nav {
+        a {
+            color: inherit;
+        }
+
+        .topbar {
+            height: 72px;
+            padding: 0 max(24px, calc((100% - 1120px) / 2));
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 18px 7%;
-            background: #03232a;
-            border-bottom: 2px solid #61d1c8;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
         }
 
-        nav a {
-            color: #d7eeee;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink);
+            font-size: 19px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 10px;
+            background: #e3f4f1;
+            color: var(--brand);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #52647a;
+            font-size: 14px;
+            font-weight: 600;
             text-decoration: none;
         }
 
-        nav .logo {
-            color: #67d4c8;
-            font-size: 22px;
-            font-weight: 700;
+        .back-link:hover {
+            color: var(--brand);
         }
 
-        main {
-            width: min(100% - 36px, 560px);
-            margin: 42px auto;
+        .page-wrap {
+            width: min(100% - 40px, 1020px);
+            margin: 46px auto 64px;
         }
 
-        .checkout {
-            padding: 30px;
-            background: #e5f3f1;
-            border: 2px solid #61d1c8;
-            border-radius: 8px;
+        .page-heading {
+            margin-bottom: 24px;
         }
 
-        .eyebrow {
-            margin-bottom: 8px;
-            color: #126a79;
+        .secure-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 11px;
+            color: var(--success);
             font-size: 12px;
             font-weight: 700;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
         }
 
-        h1 {
-            margin-bottom: 8px;
-            color: #07303a;
-            font-size: 28px;
+        .page-heading h1 {
+            margin-bottom: 7px;
+            color: var(--ink);
+            font-size: clamp(26px, 4vw, 34px);
+            letter-spacing: -1px;
+            line-height: 1.2;
         }
 
-        .intro {
-            margin-bottom: 24px;
-            color: #527078;
+        .page-heading p {
+            color: var(--muted);
+            font-size: 15px;
             line-height: 1.6;
         }
 
-        .booking-details {
-            padding: 16px 0;
-            border-top: 1px solid #bfd9d6;
-            border-bottom: 1px solid #bfd9d6;
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            align-items: start;
+            gap: 22px;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            box-shadow: 0 8px 28px rgba(27, 48, 73, 0.045);
+        }
+
+        .payment-panel {
+            padding: 28px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            margin-bottom: 23px;
+        }
+
+        .section-icon {
+            display: grid;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf7f6;
+            color: var(--brand);
+        }
+
+        .section-heading h2 {
+            margin: 1px 0 4px;
+            font-size: 17px;
+            letter-spacing: -0.2px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .payment-choice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            min-height: 68px;
+            margin-bottom: 16px;
+            padding: 13px 15px;
+            border: 1px solid #b9dcd7;
+            border-radius: 10px;
+            background: #f8fcfb;
+        }
+
+        .payment-choice-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .upi-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 9px;
+            background: #e4f2f0;
+            color: var(--brand);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .payment-choice strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+
+        .payment-choice small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .selected-indicator {
+            display: grid;
+            width: 20px;
+            height: 20px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .gateway-note {
+            margin: 0 0 20px;
+            padding: 13px 14px;
+            border: 1px solid #e3edf0;
+            border-radius: 9px;
+            background: #f7fafb;
+            color: #52647a;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .error-note {
+            border-color: #f0caca;
+            background: #fff6f5;
+            color: #8d3434;
+        }
+
+        .payment-button {
+            display: flex;
+            width: 100%;
+            min-height: 52px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--brand);
+            color: #ffffff;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .payment-button:hover {
+            transform: translateY(-1px);
+            background: var(--brand-dark);
+            box-shadow: 0 6px 16px rgba(18, 106, 121, 0.2);
+        }
+
+        .payment-button:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #f2c14e;
+            outline-offset: 3px;
+        }
+
+        .payment-button:disabled {
+            cursor: wait;
+            opacity: 0.75;
+        }
+
+        .powered-by {
+            margin-top: 16px;
+            color: #77869a;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .powered-by strong {
+            color: #31455e;
+            font-weight: 700;
+        }
+
+        .summary-panel {
+            padding: 24px;
+        }
+
+        .summary-title {
+            margin-bottom: 20px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .provider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .provider-avatar {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border-radius: 50%;
+            background: #e9f4f2;
+            color: var(--brand);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .provider strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+
+        .provider small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-details {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--line);
         }
 
         .detail-row {
             display: flex;
             justify-content: space-between;
-            gap: 15px;
-            padding: 7px 0;
+            gap: 16px;
+            padding: 8px 0;
+            font-size: 13px;
+            line-height: 1.4;
         }
 
         .detail-row span:first-child {
-            color: #527078;
+            flex-shrink: 0;
+            color: var(--muted);
         }
 
         .detail-row span:last-child {
-            color: #07303a;
-            font-weight: 700;
+            color: var(--ink);
+            font-weight: 600;
             text-align: right;
+            overflow-wrap: anywhere;
         }
 
-        .fee {
+        .total-row {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            padding: 18px 0;
-            font-weight: 700;
+            gap: 10px;
+            padding: 18px 0 4px;
         }
 
-        .fee strong {
-            color: #126a79;
-            font-size: 28px;
-        }
-
-        .gateway-note {
-            margin-bottom: 20px;
-            padding: 12px 14px;
-            border-left: 4px solid #126a79;
-            background: #d7eae7;
-            color: #315d63;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .error-note {
-            border-left-color: #a33535;
-            background: #f5e5e5;
-            color: #742c2c;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            color: #07303a;
+        .total-row span {
+            color: #42556d;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 600;
         }
 
-        select {
-            width: 100%;
-            min-height: 46px;
-            padding: 10px 12px;
-            border: 1px solid #8ad9d0;
-            border-radius: 6px;
+        .total-row strong {
+            color: var(--ink);
+            font-size: 23px;
+            letter-spacing: -0.6px;
+        }
+
+        .total-caption {
+            color: #8693a4;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .trust-note {
+            display: flex;
+            gap: 9px;
+            margin-top: 19px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f5f8fa;
+            color: #62748a;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .trust-note svg {
+            flex: 0 0 16px;
+            margin-top: 1px;
+            color: var(--success);
+        }
+
+        .flow-progress .flow-step {
+            color: #64748b;
+        }
+
+        .flow-progress .flow-step:not(:last-child)::after {
+            background: #dbe4ea;
+        }
+
+        .flow-progress .flow-step.is-complete:not(:last-child)::after {
+            background: #61d1c8;
+        }
+
+        .flow-progress .flow-step-number {
+            border-color: #c8d3dd;
             background: #ffffff;
-            color: #07303a;
-            font: inherit;
+            color: #52647a;
         }
 
-        button {
-            width: 100%;
-            min-height: 48px;
-            margin-top: 20px;
-            border: 0;
-            border-radius: 6px;
-            background: #126a79;
-            color: #ffffff;
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
+        .flow-progress .flow-step.is-current .flow-step-number,
+        .flow-progress .flow-step.is-complete .flow-step-number {
+            border-color: #61d1c8;
+            background: #61d1c8;
+            color: #032f36;
         }
 
-        button:hover {
-            background: #0b5664;
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 5px;
+            padding: 4px 7px;
+            border: 1px solid #f1d59d;
+            border-radius: 5px;
+            background: #fff8e9;
+            color: #805c1c;
+            font-size: 10px;
+            letter-spacing: 0.04em;
         }
 
-        .back-link {
-            display: block;
-            margin-top: 18px;
-            color: #126a79;
+        .test-mode-note {
+            border-color: #dce8f5;
+            background: #f5f9fe;
+            color: #52647a;
+        }
+
+        .demo-disclosure {
+            margin-top: 9px;
+            color: #8491a2;
+            font-size: 11px;
+            line-height: 1.4;
             text-align: center;
-            text-decoration: none;
         }
 
-        @media (max-width: 520px) {
-            nav {
-                padding: 16px 5%;
+        @media (max-width: 760px) {
+            .page-wrap {
+                width: min(100% - 32px, 560px);
+                margin-top: 32px;
             }
 
-            main {
-                margin: 24px auto;
+            .checkout-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
             }
 
-            .checkout {
-                padding: 22px 18px;
+            .summary-panel {
+                order: -1;
+            }
+
+            .summary-title {
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                height: 64px;
+                padding: 0 17px;
+            }
+
+            .brand {
+                font-size: 17px;
+            }
+
+            .back-link {
+                font-size: 12px;
+            }
+
+            .page-wrap {
+                width: calc(100% - 28px);
+                margin-top: 27px;
+            }
+
+            .page-heading {
+                margin-bottom: 18px;
+            }
+
+            .payment-panel,
+            .summary-panel {
+                padding: 20px 17px;
+            }
+
+            .detail-row {
+                font-size: 12px;
             }
         }
     </style>
     {% include "queue_app/includes/theme_head.html" %}
 </head>
 <body>
-    <nav>
-        <a class="logo" href="{% url 'home' %}">SmartQueue</a>
-        <a href="{% url 'department_staff' department.id %}">Back to doctors</a>
-    </nav>
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark" aria-hidden="true">SQ</span>
+            <span>SmartQueue</span>
+        </a>
+        <a class="back-link" href="{% url 'department_staff' department.id %}">
+            <span aria-hidden="true">&larr;</span> Back to doctors
+        </a>
+    </header>
 
     {% include "queue_app/includes/flow_progress.html" with current_step=3 %}
 
-    <main>
-        <section class="checkout" aria-labelledby="payment-title">
-            <p class="eyebrow">Doctor booking</p>
-            <h1 id="payment-title">Confirm booking fee</h1>
-            <p class="intro">Review the booking details before generating your queue token.</p>
+    <main class="page-wrap">
+        <div class="page-heading">
+            <span class="secure-label">
+                {% if demo_mode %}
+                    Booking fee
+                {% else %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 10V7a5 5 0 0 1 10 0v3m-12 0h14v11H5V10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Secure checkout
+                {% endif %}
+                {% if test_mode and not demo_mode %}
+                    <span class="mode-badge">TEST MODE</span>
+                {% endif %}
+            </span>
+            <h1>Confirm your booking</h1>
+            <p>Review the details and complete your booking fee payment.</p>
+        </div>
 
-            <div class="booking-details">
-                <div class="detail-row">
-                    <span>Patient</span>
-                    <span>{{ customer.name }}</span>
+        <div class="checkout-grid">
+            <section class="panel payment-panel" aria-labelledby="payment-title">
+                <div class="section-heading">
+                    <span class="section-icon" aria-hidden="true">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 7h18v12H3V7Zm0 4h18M7 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 id="payment-title">Payment method</h2>
+                        {% if demo_mode %}
+                            <p>Continue to submit your booking request.</p>
+                        {% else %}
+                            <p>Choose your payment method in secure checkout.</p>
+                        {% endif %}
+                    </div>
                 </div>
-                <div class="detail-row">
-                    <span>Department</span>
-                    <span>{{ department.name }}</span>
-                </div>
-                <div class="detail-row">
-                    <span>Doctor</span>
-                    <span>{{ staff.name }}</span>
-                </div>
-            </div>
 
-            <div class="fee">
-                <span>Booking fee</span>
-                <strong>&#8377;{{ booking_fee|floatformat:2 }}</strong>
-            </div>
+                {% if error %}
+                    <p class="gateway-note error-note" role="alert">{{ error }}</p>
+                {% endif %}
 
-            {% if error %}
-                <p class="gateway-note error-note" role="alert">{{ error }}</p>
-            {% endif %}
+                {% if gateway_error %}
+                    <p class="gateway-note error-note" role="alert">{{ gateway_error }}</p>
+                {% endif %}
 
-            {% if demo_mode %}
-                <p class="gateway-note" role="note">
-                    Demo payment only. No money will be collected. The receipt is marked as a test payment,
-                    and the hospital must approve your request before a token is issued.
-                </p>
-
-                <form method="POST" action="{% url 'confirm_demo_booking' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="department_id" value="{{ department.id }}">
-                    <input type="hidden" name="staff_id" value="{{ staff.id }}">
-
-                    <label for="demo-method">Demo payment method</label>
-                    <select id="demo-method" name="payment_method" required>
-                        {% for method, label in demo_payment_methods %}
-                            <option value="{{ method }}"{% if selected_method == method %} selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-
-                    <div id="demo-upi-group">
-                        <label for="demo-upi-app">UPI app</label>
-                        <select id="demo-upi-app" name="upi_app">
-                            <option value="">Choose a UPI app</option>
-                            {% for app, label in demo_upi_apps %}
-                                <option value="{{ app }}"{% if selected_upi_app == app %} selected{% endif %}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
+                {% if demo_mode %}
+                    <form method="POST" action="{% url 'confirm_portfolio_demo_payment' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="department_id" value="{{ department.id }}">
+                        <input type="hidden" name="staff_id" value="{{ staff.id }}">
+                        <button class="payment-button" type="submit">
+                            Continue
+                        </button>
+                    </form>
+                    <p class="demo-disclosure" role="note">
+                        Demo checkout · no payment will be processed.
+                    </p>
+                {% elif payment %}
+                    <div class="payment-choice" aria-label="UPI selected">
+                        <div class="payment-choice-main">
+                            <span class="upi-mark" aria-hidden="true">UPI</span>
+                            <span>
+                                <strong>UPI</strong>
+                                <small>Pay with any UPI app</small>
+                            </span>
+                        </div>
+                        <span class="selected-indicator" aria-hidden="true">&#10003;</span>
                     </div>
 
-                    <button type="submit">Simulate Demo Payment &amp; Request Token</button>
-                </form>
-            {% elif payment %}
-                <p class="gateway-note">
-                    Secure payment is handled by Razorpay. Choose UPI and the available UPI app in its checkout window.
-                    Your receipt is issued after capture; the token follows hospital approval.
-                </p>
+                    {% if test_mode %}
+                        <p class="gateway-note test-mode-note" role="note">
+                            Razorpay Test Mode is active. Test payments do not charge real money.
+                        </p>
+                    {% endif %}
 
-                <button id="pay-button" type="button">Continue to Secure Payment</button>
+                    <p class="gateway-note" id="payment-status" role="status" aria-live="polite">
+                        You’ll choose your UPI app in Razorpay’s secure checkout. Your receipt is issued after payment capture; the token follows hospital approval.
+                    </p>
 
-                <form id="payment-verification" method="POST" action="{% url 'verify_booking_payment' payment.id %}" hidden>
-                    {% csrf_token %}
-                    <input name="razorpay_order_id" type="hidden">
-                    <input name="razorpay_payment_id" type="hidden">
-                    <input name="razorpay_signature" type="hidden">
-                </form>
-            {% endif %}
+                    <button class="payment-button" id="pay-button" type="button">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 10V7a5 5 0 0 1 10 0v3m-12 0h14v11H5V10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Continue to secure payment
+                    </button>
+                    <p class="powered-by">Securely processed by <strong>Razorpay</strong></p>
 
-            <a class="back-link" href="{% url 'department_staff' department.id %}">Choose a different doctor</a>
-        </section>
+                    <form id="payment-verification" method="POST" action="{% url 'verify_booking_payment' payment.id %}" hidden>
+                        {% csrf_token %}
+                        <input name="razorpay_order_id" type="hidden">
+                        <input name="razorpay_payment_id" type="hidden">
+                        <input name="razorpay_signature" type="hidden">
+                    </form>
+                {% endif %}
+            </section>
+
+            <aside class="panel summary-panel" aria-labelledby="summary-title">
+                <h2 class="summary-title" id="summary-title">Booking summary</h2>
+                <div class="provider">
+                    <span class="provider-avatar" aria-hidden="true">
+                        {{ staff.name|slice:":1"|upper }}
+                    </span>
+                    <span>
+                        <strong>{{ staff.name }}</strong>
+                        <small>{{ department.name }}</small>
+                    </span>
+                </div>
+
+                <div class="summary-details">
+                    <div class="detail-row">
+                        <span>Patient</span>
+                        <span>{{ customer.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Department</span>
+                        <span>{{ department.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Doctor</span>
+                        <span>{{ staff.name }}</span>
+                    </div>
+                </div>
+
+                <div class="total-row">
+                    <span>Booking fee</span>
+                    <strong>&#8377;{{ booking_fee|floatformat:2 }}</strong>
+                </div>
+                <p class="total-caption">INR · One-time payment</p>
+
+                {% if not demo_mode %}
+                    <div class="trust-note">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Your payment details are encrypted and processed securely.</span>
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
     </main>
-    {% if demo_mode %}
-        <script>
-            const demoPaymentMethod = document.getElementById("demo-method");
-            const demoUpiGroup = document.getElementById("demo-upi-group");
-            const demoUpiApp = document.getElementById("demo-upi-app");
 
-            function updateDemoUpiOptions() {
-                const isUpi = demoPaymentMethod.value === "upi";
-                demoUpiGroup.hidden = !isUpi;
-                demoUpiApp.required = isUpi;
-                if (!isUpi) {
-                    demoUpiApp.value = "";
-                }
-            }
-
-            demoPaymentMethod.addEventListener("change", updateDemoUpiOptions);
-            updateDemoUpiOptions();
-        </script>
-    {% elif payment %}
+    {% if payment %}
         <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
         <script>
             const checkoutOptions = {
@@ -315,7 +686,7 @@
             };
             const checkout = new Razorpay(checkoutOptions);
             checkout.on("payment.failed", function () {
-                document.querySelector(".gateway-note").textContent =
+                document.getElementById("payment-status").textContent =
                     "Payment was not completed. No token or receipt has been issued. You can retry securely.";
             });
             document.getElementById("pay-button").addEventListener("click", function () {

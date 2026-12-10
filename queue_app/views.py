@@ -42,19 +42,6 @@ from .payment_gateway import (
 from .booking_workflow import accept_booking_request
 
 BOOKING_FEE = Decimal("100.00")
-DEMO_PAYMENT_METHODS = (
-    ("upi", "UPI (Demo)"),
-    ("card", "Debit / Credit Card (Demo)"),
-    ("cash", "Cash (Demo)"),
-)
-DEMO_UPI_APPS = (
-    ("google_pay", "Google Pay"),
-    ("phonepe", "PhonePe"),
-    ("paytm", "Paytm"),
-    ("bhim", "BHIM UPI"),
-    ("amazon_pay", "Amazon Pay UPI"),
-    ("other", "Other UPI app"),
-)
 User = get_user_model()
 
 
@@ -532,6 +519,7 @@ def booking_payment_context(payment, error=None):
         "razorpay_key_id": settings.RAZORPAY_KEY_ID,
         "gateway_order_id": payment.gateway_order_id,
         "amount_paise": int(payment.amount * 100),
+        "test_mode": settings.RAZORPAY_TEST_MODE,
         "error": error,
     }
 
@@ -584,7 +572,20 @@ def booking_fee(request):
         is_active=True,
     )
 
-    if not settings.RAZORPAY_KEY_ID and not settings.RAZORPAY_KEY_SECRET:
+    if not settings.RAZORPAY_ENABLED:
+        if settings.DEMO_PAYMENTS_ENABLED:
+            return render(
+                request,
+                "queue_app/booking_payment.html",
+                {
+                    "customer": request.customer,
+                    "department": selected_department,
+                    "staff": selected_staff,
+                    "booking_fee": BOOKING_FEE,
+                    "demo_mode": True,
+                },
+            )
+
         return render(
             request,
             "queue_app/booking_payment.html",
@@ -593,10 +594,9 @@ def booking_fee(request):
                 "department": selected_department,
                 "staff": selected_staff,
                 "booking_fee": BOOKING_FEE,
-                "demo_mode": True,
-                "demo_payment_methods": DEMO_PAYMENT_METHODS,
-                "demo_upi_apps": DEMO_UPI_APPS,
+                "gateway_error": "Online payment is not enabled.",
             },
+            status=503,
         )
 
     if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
@@ -608,7 +608,33 @@ def booking_fee(request):
                 "department": selected_department,
                 "staff": selected_staff,
                 "booking_fee": BOOKING_FEE,
-                "gateway_error": "Payment gateway configuration is incomplete.",
+                "test_mode": settings.RAZORPAY_TEST_MODE,
+                "gateway_error": (
+                    "Razorpay Test Mode is not configured. Set "
+                    "RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to your "
+                    "Test Mode credentials from the Razorpay Dashboard."
+                ),
+            },
+            status=503,
+        )
+
+    if (
+        settings.RAZORPAY_TEST_MODE
+        and not settings.RAZORPAY_KEY_ID.startswith("rzp_test_")
+    ):
+        return render(
+            request,
+            "queue_app/booking_payment.html",
+            {
+                "customer": request.customer,
+                "department": selected_department,
+                "staff": selected_staff,
+                "booking_fee": BOOKING_FEE,
+                "test_mode": settings.RAZORPAY_TEST_MODE,
+                "gateway_error": (
+                    "Local checkout only accepts Razorpay Test Mode keys. "
+                    "Use a Key ID starting with rzp_test_."
+                ),
             },
             status=503,
         )
@@ -643,7 +669,7 @@ def booking_fee(request):
                 status="pending",
                 gateway_order_id=gateway_order["id"],
             )
-    except PaymentGatewayError:
+    except PaymentGatewayError as error:
         return render(
             request,
             "queue_app/booking_payment.html",
@@ -652,7 +678,12 @@ def booking_fee(request):
                 "department": selected_department,
                 "staff": selected_staff,
                 "booking_fee": BOOKING_FEE,
-                "gateway_error": "Could not start online payment. Please try again.",
+                "test_mode": settings.RAZORPAY_TEST_MODE,
+                "gateway_error": (
+                    f"Razorpay Test Mode error: {error}"
+                    if settings.RAZORPAY_TEST_MODE
+                    else "Could not start online payment. Please try again."
+                ),
             },
             status=503,
         )
@@ -666,9 +697,14 @@ def booking_fee(request):
 
 @customer_login_required
 @require_POST
-def confirm_demo_booking(request):
-    if settings.RAZORPAY_KEY_ID or settings.RAZORPAY_KEY_SECRET:
-        return HttpResponseBadRequest("Demo payment is disabled when Razorpay is configured.")
+def confirm_portfolio_demo_payment(request):
+    if (
+        not settings.DEMO_PAYMENTS_ENABLED
+        or settings.RAZORPAY_ENABLED
+    ):
+        return HttpResponseBadRequest(
+            "Portfolio demo payments are currently unavailable."
+        )
 
     selected_department = get_object_or_404(
         Department,
@@ -681,32 +717,6 @@ def confirm_demo_booking(request):
         department=selected_department,
         is_active=True,
     )
-    payment_method = request.POST.get("payment_method")
-    valid_demo_methods = dict(DEMO_PAYMENT_METHODS)
-    upi_app = request.POST.get("upi_app", "")
-    valid_upi_apps = dict(DEMO_UPI_APPS)
-
-    if (
-        payment_method not in valid_demo_methods
-        or (payment_method == "upi" and upi_app not in valid_upi_apps)
-    ):
-        return render(
-            request,
-            "queue_app/booking_payment.html",
-            {
-                "customer": request.customer,
-                "department": selected_department,
-                "staff": selected_staff,
-                "booking_fee": BOOKING_FEE,
-                "demo_mode": True,
-                "demo_payment_methods": DEMO_PAYMENT_METHODS,
-                "demo_upi_apps": DEMO_UPI_APPS,
-                "selected_method": payment_method,
-                "selected_upi_app": upi_app,
-                "error": "Choose a valid demo payment method and UPI app.",
-            },
-            status=400,
-        )
 
     with transaction.atomic():
         booking = create_booking_record(
@@ -714,15 +724,12 @@ def confirm_demo_booking(request):
             selected_department,
             selected_staff,
         )
-        payment_reference = f"DEMO-{uuid.uuid4().hex[:12].upper()}"
-        if payment_method == "upi":
-            payment_reference = f"{payment_reference}-UPI-{valid_upi_apps[upi_app]}"
         payment = BookingPayment.objects.create(
             booking=booking,
             amount=BOOKING_FEE,
-            payment_method=payment_method,
+            payment_method="other",
             status="paid",
-            transaction_reference=payment_reference,
+            transaction_reference=f"DEMO-{uuid.uuid4().hex[:12].upper()}",
         )
 
     return render_booking_status(request, booking)

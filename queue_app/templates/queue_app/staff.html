@@ -13,12 +13,13 @@
         main { padding: 45px 7%; min-height: 80vh; }
         h1 { text-align: center; color: white; margin-bottom: 12px; }
         .intro { text-align: center; color: #c7dddd; line-height: 1.8; margin-bottom: 35px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 22px; max-width: 1100px; margin: auto; }
-        .card { background: #e5f3f1; border: 2px solid #61d1c8; border-radius: 14px; padding: 28px; text-align: center; }
-        .icon { font-size: 38px; margin-bottom: 14px; }
-        .card h2 { margin-bottom: 10px; }
-        .card p { color: #527078; margin-bottom: 10px; }
-        .btn { width: 100%; border: 0; background: #126a79; color: white; padding: 12px; border-radius: 7px; cursor: pointer; font-size: 15px; margin-top: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 20px; max-width: 1100px; margin: auto; }
+        .card { display: flex; min-width: 0; min-height: 250px; flex-direction: column; align-items: center; background: #e5f3f1; border: 2px solid #61d1c8; border-radius: 14px; padding: 22px 20px; text-align: center; }
+        .icon { font-size: 30px; margin-bottom: 10px; }
+        .card h2 { margin-bottom: 8px; font-size: 22px; overflow-wrap: anywhere; }
+        .card p { color: #527078; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+        .card form { width: 100%; margin-top: auto; }
+        .btn { width: 100%; border: 0; background: #126a79; color: white; padding: 11px 10px; border-radius: 7px; cursor: pointer; font-size: 14px; line-height: 1.35; margin-top: 12px; }
         .btn:hover { background: #0c5967; }
         .empty { text-align: center; color: white; padding: 30px; }
         .back { display: block; text-align: center; margin: 30px auto 0; color: white; text-decoration: none; }
