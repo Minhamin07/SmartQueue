@@ -4,25 +4,83 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+def remove_customer_name_if_exists(apps, schema_editor):
+    Queue = apps.get_model("queue_app", "Queue")
+    table = Queue._meta.db_table
+
+    with schema_editor.connection.cursor() as cursor:
+        columns = [
+            column.name
+            for column in schema_editor.connection.introspection.get_table_description(
+                cursor, table
+            )
+        ]
+
+    if "customer_name" in columns:
+        schema_editor.remove_field(
+            Queue, Queue._meta.get_field("customer_name")
+        )
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('queue_app', '0004_counter'),
+        ("queue_app", "0004_counter"),
     ]
 
     operations = [
-        migrations.RemoveField(
-            model_name='queue',
-            name='customer_name',
-        ),
-        migrations.AddField(
-            model_name='queue',
-            name='counter',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='queue_app.counter'),
-        ),
-        migrations.AddField(
-            model_name='queue',
-            name='customer',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='queue_app.customer'),
+        migrations.SeparateDatabaseAndState(
+            database_operations=[
+                migrations.RunPython(
+                    remove_customer_name_if_exists,
+                    migrations.RunPython.noop,
+                ),
+                migrations.AddField(
+                    model_name="queue",
+                    name="counter",
+                    field=models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="queue_app.counter",
+                    ),
+                ),
+                migrations.AddField(
+                    model_name="queue",
+                    name="customer",
+                    field=models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="queue_app.customer",
+                    ),
+                ),
+            ],
+            state_operations=[
+                migrations.RemoveField(
+                    model_name="queue",
+                    name="customer_name",
+                ),
+                migrations.AddField(
+                    model_name="queue",
+                    name="counter",
+                    field=models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="queue_app.counter",
+                    ),
+                ),
+                migrations.AddField(
+                    model_name="queue",
+                    name="customer",
+                    field=models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="queue_app.customer",
+                    ),
+                ),
+            ],
         ),
     ]
